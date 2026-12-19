@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "allow": [
+      "mcp__Claude_Browser__navigate",
+      "mcp__Claude_Browser__get_page_text"
+    ],
     "deny": [
       "Bash(git push:*)",
       "Bash(git reset --hard:*)",
