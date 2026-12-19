@@ -25,10 +25,10 @@ MAPPE = Path(__file__).parent
 GAELDSFAKTOR = 4
 MIN_EGENBETALING = 0.05
 
-# Colours: one colour from light to dark for price, orange outline for "within budget"
+# Colours: one colour from light to dark for price (only within budget), grey for over budget, white for no sales
 PRISSKALA = "Blues"
-BUDGETFARVE = "#E66101"
-INGEN_DATA = "#DDDDDD"
+OVER_BUDGET = "#C8C8C8"  # grey: over budget
+INGEN_DATA = "#FFFFFF"   # white with a dark outline: no sales
 
 HELE_LANDET = "Whole country"
 KBH = "Copenhagen and surroundings"
@@ -135,27 +135,32 @@ def lav_kort(region, kategori, m2, maks_pris):
     inden = har[har["budget"]]
 
     fig = go.Figure()
-    if len(mangler):
+    if len(mangler):  # white with a dark outline (visible in black and white)
         fig.add_trace(Choro(
             geojson=GEO, locations=mangler["kode"], z=[0] * len(mangler),
             colorscale=[[0, INGEN_DATA], [1, INGEN_DATA]], showscale=False,
-            marker_line_color="#6E6E6E", marker_line_width=1,  # dark outline: visible in black and white
+            marker_line_color="#6E6E6E", marker_line_width=1,
             text=mangler["navn"], hovertemplate="<b>%{text}</b><br>No sales in the period<extra></extra>"))
-    fig.add_trace(Choro(
-        geojson=GEO, locations=har["kode"], z=har["pris"] / 1e6,
-        zmin=0, zmax=float(alle.max()) / 1e6, colorscale=PRISSKALA,
-        marker_line_color="white", marker_line_width=0.5,
-        colorbar={"title": {"text": f"Price for {m2} m²<br>(DKK million)"}, "thickness": 12, "len": 0.8},
-        text=har["navn"],
-        customdata=list(zip(har["kr_pr_m2"].map(kr), har["pris"].map(kr),
-                            har["budget"].map({True: "Within budget", False: "Over budget"}))),
-        hovertemplate="<b>%{text}</b><br>%{customdata[0]} per m²<br>"
-                      f"{m2} m²: " + "%{customdata[1]}<br>%{customdata[2]}<extra></extra>"))
-    if len(inden):  # orange outline = within budget (also visible in black and white)
+    over = har[~har["budget"]]
+    if len(over):  # one flat grey: too expensive for the user's budget
         fig.add_trace(Choro(
-            geojson=GEO, locations=inden["kode"], z=[0] * len(inden),
-            colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale=False,
-            marker_line_color=BUDGETFARVE, marker_line_width=1.5 if region == HELE_LANDET else 2.5, hoverinfo="skip"))
+            geojson=GEO, locations=over["kode"], z=[0] * len(over),
+            colorscale=[[0, OVER_BUDGET], [1, OVER_BUDGET]], showscale=False,
+            marker_line_color="white", marker_line_width=0.5,
+            text=over["navn"],
+            customdata=list(zip(over["kr_pr_m2"].map(kr), over["pris"].map(kr))),
+            hovertemplate="<b>%{text}</b><br>%{customdata[0]} per m²<br>"
+                          f"{m2} m²: " + "%{customdata[1]}<br>Over budget<extra></extra>"))
+    if len(inden):  # colour shows the price, only for municipalities within budget
+        fig.add_trace(Choro(
+            geojson=GEO, locations=inden["kode"], z=inden["pris"] / 1e6,
+            zmin=0, zmax=float(alle.max()) / 1e6, colorscale=PRISSKALA,
+            marker_line_color="white", marker_line_width=0.5,
+            colorbar={"title": {"text": f"Price for {m2} m²<br>(DKK million)"}, "thickness": 12, "len": 0.8},
+            text=inden["navn"],
+            customdata=list(zip(inden["kr_pr_m2"].map(kr), inden["pris"].map(kr))),
+            hovertemplate="<b>%{text}</b><br>%{customdata[0]} per m²<br>"
+                          f"{m2} m²: " + "%{customdata[1]}<br>Within budget<extra></extra>"))
 
     center, zoom = udsnit(list(d["kode"]))
     fig.update_layout(**{KORT: {"style": KORTSTIL, "center": center, "zoom": zoom}},
@@ -208,13 +213,13 @@ def layout(vis_boligtype=True):
                           debounce=True, style=INPUT)])]),
         html.Div(id="hs-status", style={"margin": "16px 0 6px", "fontSize": "14px"}),
         dcc.Graph(id="hs-kort", config={"displayModeBar": False, "scrollZoom": True}),
-        html.Div("Colour shows what a home of the chosen size would cost, based on each municipality's average "
-                 "realised price per m² (nominal prices, latest 4 quarters).",
+        html.Div("Municipalities within your budget are coloured by what a home of the chosen size would cost, based on "
+                 "each municipality's average realised price per m² (nominal prices, latest 4 quarters).",
                  style={"fontSize": "13px", "color": "#444", "marginTop": "4px"}),
-        html.Div([html.Span("■ ", style={"color": INGEN_DATA, "fontSize": "16px"}),
-                  f"Grey with dark outline: no sales in the latest 4 quarters ({PERIODE}).  ",
-                  html.Span("▢ ", style={"color": BUDGETFARVE, "fontWeight": "bold", "fontSize": "16px"}),
-                  "Orange outline: within budget."],
+        html.Div([html.Span("■ ", style={"color": OVER_BUDGET, "fontSize": "16px"}),
+                  "Grey: over budget.  ",
+                  html.Span("□ ", style={"fontSize": "16px"}),
+                  f"White with dark outline: no sales in the latest 4 quarters ({PERIODE})."],
                  style={"fontSize": "12px", "color": "#444", "marginTop": "4px"}),
         html.Div(f"Source: Finans Danmark (BM010), realised sales price per m², average {PERIODE}. "
                  f"Lending limit: {GAELDSFAKTOR} x income and at least {MIN_EGENBETALING:.0%} down payment (assumption).",
@@ -247,10 +252,9 @@ def register_callbacks(app, kategori_id="hs-kategori"):
         ]
         fig, inden, med_data, mangler = lav_kort(region, kategori, m2, maks)
         status = [
-            html.Span("▢ ", style={"color": BUDGETFARVE, "fontWeight": "bold", "fontSize": "18px"}),
             html.B(f"{inden} of {med_data} municipalities"),
             f" are within budget ({BOLIGTYPER.get(kategori, kategori).lower()}, {m2} m²).",
-            f" {mangler} with no sales (grey)." if mangler else "",
+            f" {mangler} with no sales (white)." if mangler else "",
         ]
         return resultat, status, fig
 
