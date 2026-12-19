@@ -264,7 +264,12 @@ def register_callbacks(app):
         fig.update_traces(line_color="#2a78d6")
         fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", dragmode=False)
         # No zooming or panning. Muted grid (Tufte): light grey horizontal lines only.
-        fig.update_xaxes(fixedrange=True, showgrid=False, linecolor="#999999", tickangle=-45)
+        # Year labels at the first quarter of each year, horizontal. Hover still shows the quarter.
+        kvartaler_i_graf = list(dict.fromkeys(fig.data[0].x))
+        aar_ticks = [k for k in kvartaler_i_graf if k.endswith("Q1")]
+        fig.update_xaxes(fixedrange=True, showgrid=False, linecolor="#999999",
+                         tickmode="array", tickvals=aar_ticks, ticktext=[k[:4] for k in aar_ticks],
+                         tickangle=0, title_text="Year (one point per quarter)")
         fig.update_yaxes(fixedrange=True, gridcolor="#E6E6E6", zeroline=False, tickformat=",")
 
         typ = BOLIGTYPER[boligtype].lower()
