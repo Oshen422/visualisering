@@ -1,0 +1,152 @@
+\documentclass{egpubl}
+\usepackage{eurovis2024}
+
+\usepackage{color}
+
+\EuroVisShort  % for EuroVis additional material
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{dfadobe}
+
+\usepackage{cite}
+\BibtexOrBiblatex
+\electronicVersion
+\PrintedOrElectronic
+\ifpdf \usepackage[pdftex]{graphicx} \pdfcompresslevel=9
+\else \usepackage[dvips]{graphicx} \fi
+
+\usepackage{egweblnk}
+
+% ---------------------------------------------------------------------------
+% TODO markers: everything in red still needs a decision or a check by the group.
+% Delete \todo{...} once it is resolved. Search for "\todo" to find them all.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% ---------------------------------------------------------------------------
+
+\title[A Housing Market Dashboard for First-Time Buyers in Denmark]%
+      {A Housing Market Dashboard for First-Time Buyers in Denmark}
+% \todo{Choose a final title. Alternatives: "Can I Afford It? ..." or a name for the tool.}
+
+\author[Lastname et al.]
+{\parbox{\textwidth}{\centering
+Firstname Lastname,
+Firstname Lastname,
+Emil M{\o}lgaard Hansen
+        }
+        \\
+{\parbox{\textwidth}{\centering
+Department of Mathematics and Computer Science, University of Southern Denmark, Odense, Denmark
+       }
+}
+}
+
+\begin{document}
+
+\teaser{
+ \includegraphics[width=\linewidth]{dashboardOverview.png}
+  \centering
+   \caption{Overview of the dashboard. The left panel gives a regional overview of the housing market: \textbf{(a)} selection of region and property type, \textbf{(b)} number of homes for sale at the end of the latest quarter, \textbf{(c)} realised sales price per m\textsuperscript{2}, and \textbf{(d)} the development over time, shown when a key figure card is clicked. The right panel connects the market to the user's own finances: \textbf{(e)} a loan calculator estimating the maximum purchase price, \textbf{(f)} selection of region, property type and home size, and \textbf{(g)} a municipality map where colour encodes the price of a home of the chosen size and an orange outline marks the municipalities within the user's budget. The interface is in Danish.}
+ \label{fig:teaser}
+}
+
+\maketitle
+%-------------------------------------------------------------------------
+\begin{abstract}
+The Danish housing market is hard to grasp: prices and supply vary considerably between regions and property types, and asking prices give a misleading picture of what homes are actually sold for. At the same time, prospective buyers must combine market statistics with their own finances, information that today is spread across property portals and the loan calculators of individual banks. We present a web-based dashboard that brings the two together. One panel gives an overview of the housing market in the five Danish regions based on data from Finans Danmark: the number of homes for sale and the realised sales price per square metre, including their development since 2022. The other panel contains a loan calculator and an interactive municipality map. When users enter their income, savings and debt and choose a home size, the map highlights the municipalities where homes of that size have recently been sold within their budget. The dashboard thereby links the general development of the market to the user's own purchasing power.
+\end{abstract}
+
+%-------------------------------------------------------------------------
+\section{Introduction}
+
+The housing market is difficult to overview because prices, supply and selling times vary considerably between parts of the country and between property types. Asking prices can furthermore be misleading, as they are typically well above the price a home is eventually sold for. At the same time, it is hard for buyers to relate market figures to their own finances. Housing statistics are found in one place, and loan calculators in another, for example at the banks. Our dashboard brings both into one view, so the user can see how the market develops and what it means for their own possibilities of buying a home. Once the user knows how much they can borrow, the map shows where homes have actually been sold within their budget, and thereby where it makes sense to look.
+
+\paragraph*{Target users.}
+The dashboard is aimed primarily at prospective home buyers, in particular first-time buyers who want to know what they can afford and where in the country they can buy. Secondary users are buyers considering a move to another part of the country, who want to compare prices between regions, and members of the public who want to follow the development of the housing market.
+\todo{Decide whether to narrow the target group to first-time buyers only.}
+
+\paragraph*{User tasks.}
+We designed the dashboard to support four tasks:
+\begin{itemize}
+  \item[\textbf{T1}] Get an overview of the current housing market in a region: how many homes are for sale and what they are sold for.
+  \item[\textbf{T2}] Follow the development over time in a region and compare it with other regions.
+  \item[\textbf{T3}] Estimate the maximum purchase price based on income, savings and existing debt.
+  \item[\textbf{T4}] Identify the municipalities where homes of a desired size have recently been sold within that budget.
+\end{itemize}
+
+%-------------------------------------------------------------------------
+\section{Related Work}
+
+Information about buying a home is currently spread across several platforms. To follow the development in housing prices, one can use Boligsiden, which publishes monthly figures on trading activity, sales prices, selling time, price reductions and housing supply~\cite{boligsiden2026}. To find out how much one can borrow, one has to visit a bank's website, for example Nordea or Danske Bank, both of which offer a home loan calculator~\cite{nordea2026,danskebank2026}. Users therefore have to find the information in several places and combine it themselves. Our dashboard combines market data and a loan calculation in a single view, so that the market data can be filtered by the user's own financial situation.
+\todo{Add 1--3 academic references on (geo)visual dashboards for housing or real-estate data, or on visualisation for personal financial decisions.}
+
+%-------------------------------------------------------------------------
+\section{Project Overview}
+
+\subsection{Data sources and processing}
+
+We spent considerable time deciding where to source our data. In the first phase we used Statistics Denmark, but chose Finans Danmark instead, because it covers both housing supply and realised sales prices. All market data in the dashboard therefore comes from Finans Danmark.
+
+We use the \emph{realised} sales price rather than asking prices, as asking prices are typically considerably higher. In the latest half year, for example, the average difference between asking price and final sales price has been around DKK 500,000~\todo{verify this figure in the data and state the geographic level and property type}. The realised price is also necessary for filtering the map by the user's budget: if the map is to show where the user can realistically buy, it must be based on what homes have actually been sold for recently, not on what sellers ask.
+
+The dashboard uses three extracts:
+\begin{itemize}
+  \item \textbf{Regional sales prices} (Finans Danmark, BM010~\cite{finansdanmark2026bm010}): realised sales price per m\textsuperscript{2} per quarter for the five regions, for owner-occupied flats and detached/terraced houses, from 2022Q1 to 2026Q2.
+  \item \textbf{Homes for sale} (Finans Danmark, UDB010~\cite{finansdanmark2026udb010}): monthly number of homes on the market per region and property type. As the figure is a stock, not a flow, we keep the last month of each quarter (March, June, September, December) as the number of homes for sale at the end of the quarter, rather than summing the three months.
+  \item \textbf{Municipal sales prices} (Finans Danmark, BM010): realised sales price per m\textsuperscript{2} for all municipalities. Because small municipalities have few sales per quarter, we use the average of the latest four quarters (2025Q3--2026Q2) for each municipality.
+\end{itemize}
+
+We considered limiting the data to Copenhagen and North Zealand, but extracted data for the whole country, partly to avoid errors in the regional division in connection with the transition to Region \O stdanmark. When extracting the data, the option ``Hele landet'' in Finans Danmark's database only returned one column with an average for the whole of Denmark. We solved this by selecting all municipalities individually, and exported the data as a CSV matrix that could be filtered and visualised. Municipalities are assigned to regions using the hierarchical order of the export. Municipal boundaries for the map are a simplified version of the official DAGI boundaries~\cite{dagi2026}.
+\todo{Check that the periods and property types above match the final data files.}
+
+\subsection{Loan calculator}
+
+The typical financing of a home in Denmark consists of a mortgage loan covering up to 80\,\% of the property value, a bank loan covering up to 15\,\%, and a down payment of at least 5\,\%~\cite{nordea2026}. Our calculator uses a simplified version of this. The user enters their gross annual household income, savings and other debt. The maximum loan is assumed to be four times the gross income minus existing debt, and at least 5\,\% of the price must be paid in cash. The maximum purchase price is the lower of the two limits:
+\[
+  P_{\max} = \min\left(4I - D + S,\; \frac{S}{0.05}\right),
+\]
+where $I$ is income, $D$ other debt and $S$ savings. The calculator shows the maximum purchase price together with the resulting loan and down payment (Figure~\ref{fig:teaser}e). On the map, the price of a home of the selected size in a municipality is the municipal price per m\textsuperscript{2} multiplied by the chosen number of square metres; municipalities where this price is at most $P_{\max}$ are marked as within budget.
+\todo{Find a source for the debt factor of 4 (e.g.\ the Danish FSA's guidelines on debt-to-income) or adjust the factor.}
+\todo{Decide whether interest rates, fees and monthly payments should be part of the report; the current calculator does not include them.}
+
+%-------------------------------------------------------------------------
+\section{Visual Design}
+
+The dashboard consists of two panels side by side (Figure~\ref{fig:teaser}). The layout follows the principle of ``overview first, zoom and filter, then details on demand''~\cite{shneiderman1996eyes}: key figures give the overview, dropdowns filter by region and property type, and the development over time and per-municipality values are shown on demand.
+
+\paragraph*{Market overview (left panel).}
+After selecting a region and property type (a), the user sees two key figure cards: the number of homes for sale at the end of the latest quarter (b) and the realised sales price per m\textsuperscript{2} (c) (T1). Each card combines a number, the period it refers to and a short sentence with the percentage change since 2022Q1, so the figures can be understood without prior knowledge. Clicking a card shows a line chart of its development per quarter (d) (T2); clicking it again hides the chart, and the active card is marked with a blue border. Comparison between regions is done by switching region in the dropdown.
+
+\paragraph*{Loan calculator and map (right panel).}
+The user enters income, savings and other debt in number fields (e), and the maximum purchase price, loan and down payment are updated immediately (T3). Below, the user selects a region (or the whole country), a property type and a home size (f). The map (g) shows the municipalities of the chosen region, with the map zoomed to fit them. Colour encodes the price of a home of the chosen size using a sequential single-hue blue scale~\cite{harrower2003colorbrewer}, where darker means more expensive. The colour scale is fixed for the whole country, so colours are comparable when switching between regions. Municipalities within the user's budget are marked with an orange outline, and a sentence above the map states how many municipalities are within budget (T4). Municipalities without sales in the period are shown in grey. Hovering over a municipality shows its name, price per m\textsuperscript{2}, the price of the chosen home size and whether it is within budget.
+
+\paragraph*{Accessibility.}
+Budget status is encoded by an outline rather than by a second colour scale, so it remains visible to users with colour vision deficiencies and in greyscale print, and a sentence states the result in text. The sequential blue scale varies in lightness and is readable for colour-blind users. Areas can be selected via dropdowns, so the user does not depend on clicking precisely on small municipalities, for example on a small screen or with a keyboard. Amounts and home size can be typed in, as sliders can be difficult to operate precisely, particularly on mobile devices.
+\todo{Consider adding short explanations of terms such as ``realised sales price'' in the interface.}
+
+%-------------------------------------------------------------------------
+\section{Discussion}
+
+\paragraph*{Use scenario.}
+A first-time buyer with a fixed income and modest savings wants to buy a flat. She selects Region Hovedstaden and owner-occupied flats in the left panel and sees that the price per m\textsuperscript{2} has risen by almost 39\,\% since 2022, while the number of flats for sale has fallen. In the loan calculator she enters her income and savings and sees her maximum purchase price. She selects the region and property type on the map, sets the home size to 60\,m\textsuperscript{2} and sees which municipalities in the capital region are within her budget. She then switches to another region to see how much more she could get for her money there.
+\todo{Check the figures in the scenario against the final dashboard.}
+
+\paragraph*{Limitations.}
+Our data are averages per municipality and per region, which can hide large differences within an area. In the Municipality of Copenhagen, for example, the price per m\textsuperscript{2} can differ by up to DKK 40,000 between Br{\o}nsh{\o}j and the city centre~\todo{source}. The budget marking on the map is therefore also based on averages: a municipality can have homes within the budget even though the average is above it, and vice versa. The loan calculator only gives an estimate. Banks assess each borrower individually and can only say with certainty how much one can borrow when they know the borrower's finances~\cite{nordea2026}. Our calculation does not include all costs of buying a home, such as legal fees, registration of the deed, moving and renovation~\cite{nordea2026}. Furthermore, the market data are based on a single source, and quarterly figures do not show fluctuations within a quarter. Finally, the two panels currently operate independently, so the user has to select the region in both. The dashboard should therefore be seen as decision support and not as a loan offer.
+
+\paragraph*{Future work.}
+The two panels could be linked, so that selecting a region on the map also updates the market overview. The market overview could be extended with selling time and price reductions, as well as holiday homes. The loan calculator could use current interest rates instead of fixed assumptions, show the monthly payment, and include the costs of buying a home. A finer geographic division, for example by postcode, would make differences within municipalities visible.
+
+%-------------------------------------------------------------------------
+\section{Conclusion}
+
+We have presented a dashboard that combines an overview of the Danish housing market with a loan calculator and a municipality map. By basing the map on realised sales prices and filtering it by the user's own purchasing power, the dashboard shows not only how the market develops, but also where a given buyer can realistically afford to buy.
+\todo{Draft --- adjust when the solution is final.}
+
+\section*{Acknowledgements}
+
+\todo{Thank e.g.\ supervisors or teaching assistants, or remove this section.}
+
+\bibliographystyle{eg-alpha-doi}
+\bibliography{references}
+
+\end{document}
