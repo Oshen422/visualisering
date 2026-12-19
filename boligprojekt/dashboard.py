@@ -1,13 +1,14 @@
-"""Højre side af dashboardet: låneberegner + kort over kommuner med regionsvalg.
+"""Right side of the dashboard: loan calculator and a map of municipalities with region selection.
 
-Kræver i samme mappe:
-  priser_kommuner.csv  (fra fetch_finansdk.py, Finans Danmark BM010, kr. pr. m2)
-  kommuner.geojson     (kommunegrænser, forenklet fra DAGI)
+Requires in the same folder:
+  priser_kommuner.csv  (from fetch_finansdk.py, Finans Danmark BM010, DKK per m2)
+  kommuner.geojson     (municipality boundaries, simplified from DAGI)
 
-Kør alene:      python hoejre_side.py   og åbn 127.0.0.1:8004
-Brug i app.py:  import hoejre_side
-                app.layout = html.Div([..., hoejre_side.layout()])
-                hoejre_side.register_callbacks(app)
+Run on its own:       python dashboard.py   and open 127.0.0.1:8004
+Use in the combined app (see samlet.py):
+                      import dashboard
+                      app.layout = html.Div([..., dashboard.layout()])
+                      dashboard.register_callbacks(app)
 """
 import json
 import math
@@ -15,20 +16,24 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
-from dash import Dash, Input, Output, dcc, html
+from dash import Dash, Input, Output, ctx, dcc, html, no_update
 
 MAPPE = Path(__file__).parent
 
-# Lånelogik (samme antagelser som app.py, skal verificeres)
+# Lending rules: debt factor 4 (Finanstilsynet guidance) and at least 5 % down payment
 GAELDSFAKTOR = 4
 MIN_EGENBETALING = 0.05
 
-# Farver: én farve lys til mørk for pris, orange kant for "inden for budget"
+# Colours: one colour from light to dark for price, orange outline for "within budget"
 PRISSKALA = "Blues"
 BUDGETFARVE = "#E66101"
 INGEN_DATA = "#DDDDDD"
 
-KBH = "København og omegn"
+HELE_LANDET = "Whole country"
+KBH = "Copenhagen and surroundings"
+
+# Display names for the property types (the values in the data stay in Danish).
+BOLIGTYPER = {"Ejerlejlighed": "Owner-occupied flats", "Parcel-/rækkehus": "Detached and terraced houses"}
 KBH_LANDSDELE = ["Landsdel København by", "Landsdel Københavns omegn"]
 
 # ---------- Data ----------
@@ -37,26 +42,26 @@ with open(MAPPE / "kommuner.geojson", encoding="utf-8") as f:
 
 raa = pd.read_csv(MAPPE / "priser_kommuner.csv")
 
-# Filen er sorteret hierarkisk: Region, Landsdel, kommuner. Brug rækkefølgen til at finde region.
+# The file is sorted hierarchically: region, landsdel (part of country), municipalities. Use the order to find the region.
 region_for, landsdel_for, region, landsdel = {}, {}, None, None
 for kode, navn in raa[["kode", "navn"]].drop_duplicates().itertuples(index=False):
     if navn.startswith("Region"):
         region = navn
     elif navn.startswith("Landsdel"):
         landsdel = navn
-    elif navn != "Hele landet":
+    elif navn != "Hele landet":  # "Hele landet" is the Danish name for the national total in the data
         region_for[kode], landsdel_for[kode] = region, landsdel
 
-# Gennemsnit af de seneste 4 kvartaler (små kommuner har få handler pr. kvartal)
+# Average of the latest 4 quarters (small municipalities have few sales per quarter)
 seneste = sorted(raa["tid"].unique())[-4:]
-PERIODE = f"{seneste[0]} til {seneste[-1]}"
+PERIODE = f"{seneste[0]} to {seneste[-1]}".replace("K", "Q")  # 2025K3 is shown as 2025Q3
 priser = (raa[raa["tid"].isin(seneste) & raa["kode"].isin(region_for)]
           .groupby(["kode", "navn", "kategori"], as_index=False)["kr_pr_m2"].mean())
 priser["region"] = priser["kode"].map(region_for)
 priser["landsdel"] = priser["kode"].map(landsdel_for)
 
-KATEGORIER = sorted(priser["kategori"].unique(), reverse=True)  # Parcel-/rækkehus først
-REGIONER = ["Hele landet"] + sorted(set(region_for.values())) + [KBH]
+KATEGORIER = sorted(priser["kategori"].unique(), reverse=True)  # houses first
+REGIONER = [HELE_LANDET] + sorted(set(region_for.values())) + [KBH]
 
 
 def _punkter(coords):
@@ -67,7 +72,7 @@ def _punkter(coords):
             yield from _punkter(c)
 
 
-GRAENSER = {}  # kode -> (lon_min, lat_min, lon_max, lat_max)
+GRAENSER = {}  # code -> (lon_min, lat_min, lon_max, lat_max)
 for feat in GEO["features"]:
     pts = list(_punkter(feat["geometry"]["coordinates"]))
     GRAENSER[feat["id"]] = (min(p[0] for p in pts), min(p[1] for p in pts),
@@ -75,7 +80,7 @@ for feat in GEO["features"]:
 
 
 def koder_i(region):
-    if region == "Hele landet":
+    if region == HELE_LANDET:
         return list(region_for)
     if region == KBH:
         return [k for k, l in landsdel_for.items() if l in KBH_LANDSDELE]
@@ -83,7 +88,7 @@ def koder_i(region):
 
 
 def udsnit(koder, bredde=560, hoejde=480):
-    """Center og zoom, så de valgte kommuner fylder kortet."""
+    """Centre and zoom, so the selected municipalities fill the map."""
     b = [GRAENSER[k] for k in koder if k in GRAENSER]
     lon0, lat0 = min(x[0] for x in b), min(x[1] for x in b)
     lon1, lat1 = max(x[2] for x in b), max(x[3] for x in b)
@@ -97,7 +102,7 @@ def udsnit(koder, bredde=560, hoejde=480):
 
 
 def kr(x):
-    return f"{x:,.0f}".replace(",", ".") + " kr."
+    return f"DKK {x:,.0f}"
 
 
 def maks_koebspris(indkomst, opsparing, gaeld):
@@ -105,12 +110,12 @@ def maks_koebspris(indkomst, opsparing, gaeld):
     return min(maks_laan + opsparing, opsparing / MIN_EGENBETALING)
 
 
-# ---------- Figur ----------
-# Virker både med ny plotly (Choroplethmap) og ældre (Choroplethmapbox)
+# ---------- Figure ----------
+# Works with both new plotly (Choroplethmap) and older (Choroplethmapbox)
 NY = hasattr(go, "Choroplethmap")
 Choro = go.Choroplethmap if NY else go.Choroplethmapbox
 KORT = "map" if NY else "mapbox"
-# "white-bg" virker uden internet. Skift til "carto-positron" for baggrundskort med bynavne.
+# "white-bg" works without internet. Change to "carto-positron" for a base map with town names.
 KORTSTIL = "white-bg"
 
 
@@ -118,7 +123,7 @@ def lav_kort(region, kategori, m2, maks_pris):
     d = priser[(priser["kategori"] == kategori) & priser["kode"].isin(koder_i(region))].copy()
     d["pris"] = d["kr_pr_m2"] * m2
     d["budget"] = d["pris"] <= maks_pris
-    alle = priser.loc[priser["kategori"] == kategori, "kr_pr_m2"] * m2  # fast skala for hele landet
+    alle = priser.loc[priser["kategori"] == kategori, "kr_pr_m2"] * m2  # fixed scale for the whole country
 
     har = d.dropna(subset=["pris"])
     mangler = d[d["pris"].isna()]
@@ -130,22 +135,22 @@ def lav_kort(region, kategori, m2, maks_pris):
             geojson=GEO, locations=mangler["kode"], z=[0] * len(mangler),
             colorscale=[[0, INGEN_DATA], [1, INGEN_DATA]], showscale=False,
             marker_line_color="white", marker_line_width=0.5,
-            text=mangler["navn"], hovertemplate="<b>%{text}</b><br>Ingen handler i perioden<extra></extra>"))
+            text=mangler["navn"], hovertemplate="<b>%{text}</b><br>No sales in the period<extra></extra>"))
     fig.add_trace(Choro(
         geojson=GEO, locations=har["kode"], z=har["pris"] / 1e6,
         zmin=0, zmax=float(alle.max()) / 1e6, colorscale=PRISSKALA,
         marker_line_color="white", marker_line_width=0.5,
-        colorbar={"title": {"text": f"Pris for {m2} m²<br>(mio. kr.)"}, "thickness": 12, "len": 0.8},
+        colorbar={"title": {"text": f"Price for {m2} m²<br>(DKK million)"}, "thickness": 12, "len": 0.8},
         text=har["navn"],
         customdata=list(zip(har["kr_pr_m2"].map(kr), har["pris"].map(kr),
-                            har["budget"].map({True: "Inden for budget", False: "Over budget"}))),
-        hovertemplate="<b>%{text}</b><br>%{customdata[0]} pr. m²<br>"
+                            har["budget"].map({True: "Within budget", False: "Over budget"}))),
+        hovertemplate="<b>%{text}</b><br>%{customdata[0]} per m²<br>"
                       f"{m2} m²: " + "%{customdata[1]}<br>%{customdata[2]}<extra></extra>"))
-    if len(inden):  # orange kant = inden for budget (kan også ses i sort/hvid)
+    if len(inden):  # orange outline = within budget (also visible in black and white)
         fig.add_trace(Choro(
             geojson=GEO, locations=inden["kode"], z=[0] * len(inden),
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale=False,
-            marker_line_color=BUDGETFARVE, marker_line_width=1.5 if region == "Hele landet" else 2.5, hoverinfo="skip"))
+            marker_line_color=BUDGETFARVE, marker_line_width=1.5 if region == HELE_LANDET else 2.5, hoverinfo="skip"))
 
     center, zoom = udsnit(list(d["kode"]))
     fig.update_layout(**{KORT: {"style": KORTSTIL, "center": center, "zoom": zoom}},
@@ -160,43 +165,53 @@ INPUT = {"padding": "6px", "fontSize": "15px", "width": "100%", "boxSizing": "bo
 
 def layout():
     return html.Div(style={"fontFamily": "sans-serif", "maxWidth": "640px"}, children=[
-        html.H3("Låneberegner", style={"margin": "0 0 8px"}),
+        html.H3("Loan calculator", style={"margin": "0 0 8px"}),
         html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr 1fr", "gap": "12px"}, children=[
             html.Div(style=FELT, children=[
-                html.Label("Bruttoindkomst (kr./år)"),
+                html.Label("Gross income (DKK per year)"),
                 dcc.Input(id="hs-indkomst", type="number", value=600000, step=10000, min=0, style=INPUT)]),
             html.Div(style=FELT, children=[
-                html.Label("Opsparing (kr.)"),
+                html.Label("Savings (DKK)"),
                 dcc.Input(id="hs-opsparing", type="number", value=200000, step=10000, min=0, style=INPUT)]),
             html.Div(style=FELT, children=[
-                html.Label("Anden gæld (kr.)"),
+                html.Label("Other debt (DKK)"),
                 dcc.Input(id="hs-gaeld", type="number", value=0, step=10000, min=0, style=INPUT)]),
         ]),
         html.Div(id="hs-resultat", style={"margin": "12px 0", "padding": "10px 12px",
                                           "background": "#F3F6FA", "borderRadius": "6px"}),
 
-        html.H3("Kort", style={"margin": "16px 0 8px"}),
+        html.H3("Map", style={"margin": "16px 0 8px"}),
         html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "12px"}, children=[
             html.Div(style=FELT, children=[
                 html.Label("Region"),
-                dcc.Dropdown(id="hs-region", options=REGIONER, value="Hele landet", clearable=False)]),
+                dcc.Dropdown(id="hs-region", options=REGIONER, value=HELE_LANDET, clearable=False)]),
             html.Div(style=FELT, children=[
-                html.Label("Boligtype"),
-                dcc.Dropdown(id="hs-kategori", options=KATEGORIER, value=KATEGORIER[0], clearable=False)]),
+                html.Label("Property type"),
+                dcc.Dropdown(id="hs-kategori", clearable=False, value=KATEGORIER[0],
+                             options=[{"label": BOLIGTYPER.get(k, k), "value": k} for k in KATEGORIER])]),
         ]),
         html.Div(style={**FELT, "marginTop": "12px"}, children=[
-            html.Label("Boligstørrelse (m²)"),
-            dcc.Slider(id="hs-m2", min=40, max=200, step=10, value=80,
-                       marks={m: str(m) for m in range(40, 201, 40)})]),
+            html.Label("Home size (m²)"),
+            html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 90px", "gap": "12px",
+                            "alignItems": "center"}, children=[
+                dcc.Slider(id="hs-m2", min=40, max=200, step=10, value=80,
+                           marks={m: str(m) for m in range(40, 201, 40)}),
+                dcc.Input(id="hs-m2-tal", type="number", value=80, min=40, max=200, step=1,
+                          debounce=True, style=INPUT)])]),
         html.Div(id="hs-status", style={"margin": "16px 0 6px", "fontSize": "14px"}),
         dcc.Graph(id="hs-kort", config={"displayModeBar": False, "scrollZoom": True}),
-        html.Div(f"Kilde: Finans Danmark (BM010), realiseret handelspris pr. m², gennemsnit {PERIODE}. "
-                 f"Lånegrænse: {GAELDSFAKTOR} x indkomst og mindst {MIN_EGENBETALING:.0%} egenbetaling (antagelse).",
+        html.Div([html.Span("■ ", style={"color": INGEN_DATA, "fontSize": "16px"}),
+                  f"Grey: no sales in the latest 4 quarters ({PERIODE}).  ",
+                  html.Span("▢ ", style={"color": BUDGETFARVE, "fontWeight": "bold", "fontSize": "16px"}),
+                  "Orange outline: within budget."],
+                 style={"fontSize": "12px", "color": "#444", "marginTop": "4px"}),
+        html.Div(f"Source: Finans Danmark (BM010), realised sales price per m², average {PERIODE}. "
+                 f"Lending limit: {GAELDSFAKTOR} x income and at least {MIN_EGENBETALING:.0%} down payment (assumption).",
                  style={"fontSize": "12px", "color": "#666", "marginTop": "6px"}),
     ])
 
 
-# ---------- Callback ----------
+# ---------- Callbacks ----------
 def register_callbacks(app):
     @app.callback(
         Output("hs-resultat", "children"),
@@ -214,19 +229,33 @@ def register_callbacks(app):
         maks = maks_koebspris(indkomst, opsparing, gaeld)
         laan = max(0, maks - opsparing)
         resultat = [
-            html.Div("Din maks. købspris", style={"fontSize": "13px", "color": "#555"}),
+            html.Div("Your maximum purchase price", style={"fontSize": "13px", "color": "#555"}),
             html.Div(kr(maks), style={"fontSize": "26px", "fontWeight": "bold"}),
-            html.Div(f"Lån: {kr(laan)}  |  Egenbetaling: {kr(min(opsparing, maks))}",
+            html.Div(f"Loan: {kr(laan)}  |  Down payment: {kr(min(opsparing, maks))}",
                      style={"fontSize": "13px", "color": "#555"}),
         ]
         fig, inden, med_data, mangler = lav_kort(region, kategori, m2, maks)
         status = [
             html.Span("▢ ", style={"color": BUDGETFARVE, "fontWeight": "bold", "fontSize": "18px"}),
-            html.B(f"{inden} af {med_data} kommuner"),
-            f" er inden for budget ({kategori.lower()}, {m2} m²).",
-            f" {mangler} uden handler (grå)." if mangler else "",
+            html.B(f"{inden} of {med_data} municipalities"),
+            f" are within budget ({BOLIGTYPER.get(kategori, kategori).lower()}, {m2} m²).",
+            f" {mangler} with no sales (grey)." if mangler else "",
         ]
         return resultat, status, fig
+
+    @app.callback(
+        Output("hs-m2", "value"),
+        Output("hs-m2-tal", "value"),
+        Input("hs-m2", "value"),
+        Input("hs-m2-tal", "value"),
+    )
+    def synk_m2(slider, tal):
+        if ctx.triggered_id == "hs-m2-tal":
+            if tal is None:
+                return no_update, no_update
+            v = max(40, min(200, round(tal)))
+            return v, v
+        return no_update, slider
 
     return opdater
 

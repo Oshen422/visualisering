@@ -1,23 +1,23 @@
-"""Samlet boligdashboard.
+"""Combined housing dashboard.
 
-Venstre side:  boligoverblik.py  (boliger til salg og pris pr. m² pr. region)
-Højre side:    dashboard.py      (låneberegner og kort over kommuner)
+Left side:   boligoverblik.py  (homes for sale and price per m² by region)
+Right side:  dashboard.py      (loan calculator and map of municipalities)
 
-Kør:  python samlet.py   og åbn 127.0.0.1:8050 i browseren.
-Alle datafiler skal ligge i samme mappe som denne fil.
+Run:  python samlet.py   and open 127.0.0.1:8050 in the browser.
+All data files must be in the same folder as this file.
 """
 from dash import Dash, html
 
 import boligoverblik
 import dashboard
 
-app = Dash(__name__, title="Boligdashboard")
+app = Dash(__name__, title="Housing dashboard")
 
 SIDE = {"flex": "1 1 520px", "minWidth": "0"}
 
 app.layout = html.Div(style={"maxWidth": "1400px", "margin": "auto", "padding": "20px",
                              "fontFamily": "sans-serif"}, children=[
-    html.H1("Boligmarkedet i Danmark", style={"marginTop": "0"}),
+    html.H1("The housing market in Denmark", style={"marginTop": "0"}),
     html.Div(style={"display": "flex", "gap": "24px", "flexWrap": "wrap",
                     "alignItems": "flex-start"}, children=[
         html.Div(style=SIDE, children=[boligoverblik.layout()]),

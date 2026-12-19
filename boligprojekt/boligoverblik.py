@@ -1,12 +1,12 @@
-"""Regionalt boligmarkedsoverblik fra 2022 og frem.
+"""Regional housing market overview from 2022 onwards.
 
-Læg disse filer i samme mappe:
+Put these files in the same folder:
 - parcel_rækkehus.csv
 - Lejlighed(1).csv
-- udbud010.csv (eksport fra Finans Danmark, UDB010; se vejledningen)
+- udbud010.csv (export from Finans Danmark, UDB010; see the instructions)
 
-Kør alene:      python boligoverblik.py   og åbn 127.0.0.1:8005
-Brug i samlet app (se samlet.py):
+Run on its own: python boligoverblik.py   and open 127.0.0.1:8005
+Use in the combined app (see samlet.py):
                 import boligoverblik
                 app.layout = html.Div([boligoverblik.layout(), ...])
                 boligoverblik.register_callbacks(app)
@@ -22,7 +22,7 @@ from dash import Dash, dcc, html, Input, Output, State, ctx
 MAPPE = os.path.dirname(os.path.abspath(__file__))
 
 
-# ---------- Data: salgspriser ----------
+# ---------- Data: sales prices ----------
 def hent_priser(filnavn, boligtype):
     d = pd.read_csv(
         os.path.join(MAPPE, filnavn),
@@ -33,6 +33,7 @@ def hent_priser(filnavn, boligtype):
     kvartaler = [c for c in d.columns if c[:4].isdigit() and int(c[:4]) >= 2022]
     d = d.melt(id_vars="region", value_vars=kvartaler,
                var_name="kvartal", value_name="pris")
+    d["kvartal"] = d["kvartal"].str.replace("K", "Q")  # 2022K1 is shown as 2022Q1
     d["pris"] = pd.to_numeric(d["pris"], errors="coerce")
     d = d.dropna(subset=["pris"])
     d["boligtype"] = boligtype
@@ -46,18 +47,18 @@ priser = pd.concat([
 regioner = sorted(priser["region"].unique())
 
 
-# ---------- Data: antal boliger til salg ----------
+# ---------- Data: number of homes for sale ----------
 def hent_udbud(filnavn):
-    """Læs den brede CSV-eksport fra Finans Danmarks tabel UDB010.
+    """Read the wide CSV export from the Finans Danmark table UDB010.
 
-    CSV'en skal have måneder som kolonner og regionerne som rækker.
-    Vælg kun 'Udbudte boliger' og både huse og ejerlejligheder.
+    The CSV must have months as columns and regions as rows.
+    Select only 'Udbudte boliger' (homes for sale) and both houses and flats.
     """
     sti = os.path.join(MAPPE, filnavn)
     if not os.path.exists(sti):
         return pd.DataFrame(columns=["region", "boligtype", "måned", "antal"])
 
-    # Statistikbanken kan eksportere med lidt forskellig tegnkodning.
+    # The export can come with slightly different character encodings.
     try:
         with open(sti, encoding="utf-8-sig", newline="") as fil:
             rækker = list(csv.reader(fil, delimiter=";"))
@@ -65,13 +66,13 @@ def hent_udbud(filnavn):
         with open(sti, encoding="cp1252", newline="") as fil:
             rækker = list(csv.reader(fil, delimiter=";"))
 
-    # Find rækken med månedernes kolonneoverskrifter.
+    # Find the row with the month column headings.
     mønster = re.compile(r"^20\d{2}M\d{2}$", re.IGNORECASE)
     overskrift = next((i for i, række in enumerate(rækker)
                        if sum(bool(mønster.fullmatch(c.strip())) for c in række) >= 2), None)
     if overskrift is None:
-        raise ValueError("Kan ikke finde måneder som kolonner i udbud010.csv. "
-                         "Eksportér fra UDB010 med måned på tværs af tabellen.")
+        raise ValueError("Cannot find months as columns in udbud010.csv. "
+                         "Export from UDB010 with months across the table.")
 
     kolonner = [(i, tekst.strip().upper()) for i, tekst in enumerate(rækker[overskrift])
                 if mønster.fullmatch(tekst.strip()) and int(tekst[:4]) >= 2022]
@@ -80,6 +81,7 @@ def hent_udbud(filnavn):
     udbudte = None
     data = []
     for række in rækker[overskrift + 1:]:
+        # The keywords below match the Danish labels in the Finans Danmark export.
         for felt in række[:kolonner[0][0]]:
             felt = felt.strip().lower()
             if "ejerlejlig" in felt:
@@ -107,26 +109,29 @@ def hent_udbud(filnavn):
 
     d = pd.DataFrame(data, columns=["region", "boligtype", "måned", "antal"])
     if d.empty:
-        raise ValueError("Ingen udbudstal fundet. Kontrollér at CSV-filen er fra UDB010 "
-                         "med regioner, begge boligtyper og 'Udbudte boliger'.")
+        raise ValueError("No supply figures found. Check that the CSV file is from UDB010 "
+                         "with regions, both property types and 'Udbudte boliger'.")
     if d.duplicated(["region", "boligtype", "måned"]).any():
-        raise ValueError("Dublerede tal i UDB010-eksporten. Vælg kun 'Udbudte boliger'.")
+        raise ValueError("Duplicate figures in the UDB010 export. Select only 'Udbudte boliger'.")
     return d
 
 
 udbud = hent_udbud("udbud010.csv")
 
-# Behold kun sidste måned i hvert kvartal: marts, juni, september og december.
-# Udbudstallet er antal boliger til salg ved kvartalets udgang (ikke summen af 3 måneder).
+# Keep only the last month of each quarter: March, June, September and December.
+# The supply figure is the number of homes for sale at the end of the quarter (not the sum of 3 months).
 udbud = udbud[udbud["måned"].str[-2:].isin(["03", "06", "09", "12"])].copy()
-udbud["kvartal"] = (udbud["måned"].str[:4] + "K" +
+udbud["kvartal"] = (udbud["måned"].str[:4] + "Q" +
                     ((udbud["måned"].str[-2:].astype(int) - 1) // 3 + 1).astype(str))
 
-# Brug samme sidste kvartal som prisdataene, så begge grafer dækker samme periode.
+# Use the same last quarter as the price data, so both graphs cover the same period.
 udbud = udbud[udbud["kvartal"] <= priser["kvartal"].max()]
 
 
 # ---------- Layout ----------
+
+# Display names for the property types (the values in the data stay in Danish).
+BOLIGTYPER = {"Ejerlejlighed": "Owner-occupied flats", "Parcel-/rækkehus": "Detached and terraced houses"}
 
 kort_style = {
     "flex": "1", "minWidth": "270px", "padding": "20px",
@@ -139,8 +144,8 @@ def layout():
         "fontFamily": "sans-serif", "padding": "20px",
         "backgroundColor": "#fafafa", "borderRadius": "10px",
     }, children=[
-        html.H2("Boligmarkedsoverblik", style={"marginTop": "0"}),
-        html.P("Boligmarkedet i de danske regioner siden 2022"),
+        html.H2("Housing market overview", style={"marginTop": "0"}),
+        html.P("The housing market in the Danish regions since 2022"),
 
         html.Div(style={"display": "flex", "gap": "20px", "flexWrap": "wrap"}, children=[
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
@@ -149,9 +154,9 @@ def layout():
                              value="Region Hovedstaden", clearable=False),
             ]),
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
-                html.Label("Boligtype"),
+                html.Label("Property type"),
                 dcc.Dropdown(id="bo-boligtype",
-                             options=["Ejerlejlighed", "Parcel-/rækkehus"],
+                             options=[{"label": navn, "value": kode} for kode, navn in BOLIGTYPER.items()],
                              value="Ejerlejlighed", clearable=False),
             ]),
         ]),
@@ -159,18 +164,18 @@ def layout():
         html.Div(style={"display": "flex", "gap": "20px", "flexWrap": "wrap",
                         "marginTop": "25px"}, children=[
             html.Div(id="bo-udbud-kort", n_clicks=0, style=kort_style, children=[
-                html.H3("Boliger til salg"),
+                html.H3("Homes for sale"),
                 html.H2(id="bo-udbud-tal"),
                 html.P(id="bo-udbud-periode"),
                 html.P(id="bo-udbud-aendring"),
-                html.P("Klik her for at se udviklingen", style={"color": "#2a78d6"}),
+                html.P("Click here to see the trend", style={"color": "#2a78d6"}),
             ]),
             html.Div(id="bo-pris-kort", n_clicks=0, style=kort_style, children=[
-                html.H3("Salgspris pr. m²"),
+                html.H3("Sales price per m²"),
                 html.H2(id="bo-pris-tal"),
                 html.P(id="bo-pris-periode"),
                 html.P(id="bo-pris-aendring"),
-                html.P("Klik her for at se udviklingen", style={"color": "#2a78d6"}),
+                html.P("Click here to see the trend", style={"color": "#2a78d6"}),
             ]),
         ]),
 
@@ -178,7 +183,7 @@ def layout():
         html.Div(id="bo-graf-område", style={"display": "none"}, children=[
             dcc.Graph(id="bo-linje"),
         ]),
-        html.P("Kilder: Finans Danmark, UDB010 (udbud) og BM010 (handelspriser)",
+        html.P("Sources: Finans Danmark, UDB010 (homes for sale) and BM010 (realised sales prices)",
                style={"fontSize": "12px", "color": "#666666", "marginTop": "25px"}),
     ])
 
@@ -194,7 +199,7 @@ def register_callbacks(app):
     )
     def vælg_graf(udbud_klik, pris_klik, valgt):
         ny = "udbud" if ctx.triggered_id == "bo-udbud-kort" else "pris"
-        return None if ny == valgt else ny  # Andet klik skjuler grafen.
+        return None if ny == valgt else ny  # A second click hides the graph.
 
 
     @app.callback(
@@ -215,35 +220,35 @@ def register_callbacks(app):
     def opdater(region, boligtype, valgt):
         p = priser[(priser["region"] == region) & (priser["boligtype"] == boligtype)].sort_values("kvartal")
         første_p, seneste_p = p.iloc[0], p.iloc[-1]
-        pris_tal = f"{seneste_p['pris']:,.0f} kr.".replace(",", ".")
-        pris_periode = f"Seneste kvartal: {seneste_p['kvartal']}"
-        pris_ændring = (f"Ændring siden {første_p['kvartal']}: "
-                       f"{(seneste_p['pris'] / første_p['pris'] - 1) * 100:+.1f} %").replace(".", ",")
+        pris_tal = f"DKK {seneste_p['pris']:,.0f}"
+        pris_periode = f"Latest quarter: {seneste_p['kvartal']}"
+        pris_ændring = (f"Change since {første_p['kvartal']}: "
+                       f"{(seneste_p['pris'] / første_p['pris'] - 1) * 100:+.1f}%")
 
         u = udbud[(udbud["region"] == region) & (udbud["boligtype"] == boligtype)].sort_values("kvartal")
         if u.empty:
-            udbud_tal, udbud_periode, udbud_ændring = "—", "Afventer udbud010.csv", ""
+            udbud_tal, udbud_periode, udbud_ændring = "—", "Awaiting udbud010.csv", ""
         else:
             første_u, seneste_u = u.iloc[0], u.iloc[-1]
-            udbud_tal = f"{seneste_u['antal']:,}".replace(",", ".")
-            udbud_periode = f"Seneste kvartal (ultimo): {seneste_u['kvartal']}"
+            udbud_tal = f"{seneste_u['antal']:,}"
+            udbud_periode = f"Latest quarter (end of quarter): {seneste_u['kvartal']}"
             if første_u["antal"] > 0:
                 procent = (seneste_u["antal"] / første_u["antal"] - 1) * 100
-                udbud_ændring = f"Ændring siden {første_u['kvartal']}: {procent:+.1f} %".replace(".", ",")
+                udbud_ændring = f"Change since {første_u['kvartal']}: {procent:+.1f}%"
             else:
                 udbud_ændring = ""
 
         graf_style = {"display": "block", "marginTop": "20px"} if valgt else {"display": "none"}
         if valgt == "udbud" and not u.empty:
             fig = px.line(u, x="kvartal", y="antal", markers=True,
-                          title=f"Boliger til salg ved kvartalets udgang: {region} – {boligtype}",
-                          labels={"kvartal": "Kvartal", "antal": "Antal boliger"})
+                          title=f"Homes for sale at the end of the quarter: {region}, {BOLIGTYPER[boligtype].lower()}",
+                          labels={"kvartal": "Quarter", "antal": "Number of homes"})
         else:
             fig = px.line(p, x="kvartal", y="pris", markers=True,
-                          title=f"Prisudvikling: {region} – {boligtype}",
-                          labels={"kvartal": "Kvartal", "pris": "Salgspris pr. m² (kr.)"})
+                          title=f"Price trend: {region}, {BOLIGTYPER[boligtype].lower()}",
+                          labels={"kvartal": "Quarter", "pris": "Sales price per m² (DKK)"})
             if valgt == "udbud":
-                graf_style = {"display": "none"}  # Ingen udbudsdata endnu.
+                graf_style = {"display": "none"}  # No supply data yet.
         fig.update_traces(line_color="#2a78d6")
         fig.update_layout(plot_bgcolor="white", paper_bgcolor="white")
 
