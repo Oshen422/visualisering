@@ -177,14 +177,14 @@ def layout():
                 html.H2(id="bo-udbud-tal"),
                 html.P(id="bo-udbud-periode"),
                 html.P(id="bo-udbud-aendring"),
-                html.P("Click to show or hide the trend", style={"color": "#2a78d6"}),
+                html.P(id="bo-udbud-hint", style={"color": "#2a78d6"}),
             ]),
             html.Div(id="bo-pris-kort", n_clicks=0, style=kort_style, children=[
                 html.H3("Sales price per m²"),
                 html.H2(id="bo-pris-tal"),
                 html.P(id="bo-pris-periode"),
                 html.P(id="bo-pris-aendring"),
-                html.P("Click to show or hide the trend", style={"color": "#2a78d6"}),
+                html.P(id="bo-pris-hint", style={"color": "#2a78d6"}),
             ]),
         ]),
 
@@ -224,6 +224,8 @@ def register_callbacks(app):
         Output("bo-udbud-kort", "style"),
         Output("bo-pris-kort", "style"),
         Output("bo-graf-tekst", "children"),
+        Output("bo-udbud-hint", "children"),
+        Output("bo-pris-hint", "children"),
         Input("bo-region", "value"),
         Input("bo-boligtype", "value"),
         Input("bo-valgt-graf", "data"),
@@ -281,9 +283,14 @@ def register_callbacks(app):
 
         udbud_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "udbud" else "1px solid #dddddd"}
         pris_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "pris" else "1px solid #dddddd"}
+        # The hint under each card says what a click will do.
+        udbud_aaben = valgt == "udbud" and not u.empty
+        udbud_hint = "▲ Hide the trend" if udbud_aaben else "▼ Show the trend"
+        pris_hint = "▲ Hide the trend" if valgt == "pris" else "▼ Show the trend"
         return (udbud_tal, udbud_periode, udbud_ændring,
                 pris_tal, pris_periode, pris_ændring,
-                fig, graf_style, udbud_style, pris_style, graf_tekst)
+                fig, graf_style, udbud_style, pris_style, graf_tekst,
+                udbud_hint, pris_hint)
 
 
 if __name__ == "__main__":
