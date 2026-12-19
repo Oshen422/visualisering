@@ -46,6 +46,15 @@ priser = pd.concat([
 ], ignore_index=True)
 regioner = sorted(priser["region"].unique())
 
+# ---------- Deflating: prices in constant prices of the latest quarter ----------
+# Consumer price index from Statistics Denmark, table PRIS01 (2025 = 100),
+# quarterly average of the monthly index. Money over time is shown in constant prices.
+cpi = pd.read_csv(os.path.join(MAPPE, "cpi_kvartal.csv")).set_index("kvartal")["cpi"]
+REF_KVARTAL = priser["kvartal"].max()
+priser["pris_fast"] = priser["pris"] * cpi[REF_KVARTAL] / priser["kvartal"].map(cpi)
+if priser["pris_fast"].isna().any():
+    raise ValueError("cpi_kvartal.csv is missing quarters that are in the price data.")
+
 
 # ---------- Data: number of homes for sale ----------
 def hent_udbud(filnavn):
@@ -149,12 +158,12 @@ def layout():
 
         html.Div(style={"display": "flex", "gap": "20px", "flexWrap": "wrap"}, children=[
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
-                html.Label("Region"),
+                html.Label("Region (the map follows your choice)"),
                 dcc.Dropdown(id="bo-region", options=regioner,
                              value="Region Hovedstaden", clearable=False),
             ]),
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
-                html.Label("Property type"),
+                html.Label("Property type (used in both panels)"),
                 dcc.Dropdown(id="bo-boligtype",
                              options=[{"label": navn, "value": kode} for kode, navn in BOLIGTYPER.items()],
                              value="Ejerlejlighed", clearable=False),
@@ -168,22 +177,23 @@ def layout():
                 html.H2(id="bo-udbud-tal"),
                 html.P(id="bo-udbud-periode"),
                 html.P(id="bo-udbud-aendring"),
-                html.P("Click here to see the trend", style={"color": "#2a78d6"}),
+                html.P("Click to show or hide the trend", style={"color": "#2a78d6"}),
             ]),
             html.Div(id="bo-pris-kort", n_clicks=0, style=kort_style, children=[
                 html.H3("Sales price per m²"),
                 html.H2(id="bo-pris-tal"),
                 html.P(id="bo-pris-periode"),
                 html.P(id="bo-pris-aendring"),
-                html.P("Click here to see the trend", style={"color": "#2a78d6"}),
+                html.P("Click to show or hide the trend", style={"color": "#2a78d6"}),
             ]),
         ]),
 
-        dcc.Store(id="bo-valgt-graf", data=None),
-        html.Div(id="bo-graf-område", style={"display": "none"}, children=[
-            dcc.Graph(id="bo-linje"),
+        dcc.Store(id="bo-valgt-graf", data="pris"),  # overview first: the price trend is open from the start
+        html.Div(id="bo-graf-område", style={"display": "block", "marginTop": "20px"}, children=[
+            dcc.Graph(id="bo-linje", config={"displayModeBar": False, "scrollZoom": False, "doubleClick": False}),
+            html.P(id="bo-graf-tekst", style={"fontSize": "13px", "color": "#444444", "margin": "4px 0 0"}),
         ]),
-        html.P("Sources: Finans Danmark, UDB010 (homes for sale) and BM010 (realised sales prices)",
+        html.P("Sources: Finans Danmark, UDB010 (homes for sale) and BM010 (realised sales prices), deflated with the consumer price index from Statistics Denmark (PRIS01)",
                style={"fontSize": "12px", "color": "#666666", "marginTop": "25px"}),
     ])
 
@@ -213,6 +223,7 @@ def register_callbacks(app):
         Output("bo-graf-område", "style"),
         Output("bo-udbud-kort", "style"),
         Output("bo-pris-kort", "style"),
+        Output("bo-graf-tekst", "children"),
         Input("bo-region", "value"),
         Input("bo-boligtype", "value"),
         Input("bo-valgt-graf", "data"),
@@ -220,10 +231,10 @@ def register_callbacks(app):
     def opdater(region, boligtype, valgt):
         p = priser[(priser["region"] == region) & (priser["boligtype"] == boligtype)].sort_values("kvartal")
         første_p, seneste_p = p.iloc[0], p.iloc[-1]
-        pris_tal = f"DKK {seneste_p['pris']:,.0f}"
-        pris_periode = f"Latest quarter: {seneste_p['kvartal']}"
-        pris_ændring = (f"Change since {første_p['kvartal']}: "
-                       f"{(seneste_p['pris'] / første_p['pris'] - 1) * 100:+.1f}%")
+        pris_tal = f"DKK {seneste_p['pris_fast']:,.0f}"
+        pris_periode = f"Latest quarter: {seneste_p['kvartal']} (constant {REF_KVARTAL} prices)"
+        pris_ændring = (f"Real change since {første_p['kvartal']}: "
+                       f"{(seneste_p['pris_fast'] / første_p['pris_fast'] - 1) * 100:+.1f}%")
 
         u = udbud[(udbud["region"] == region) & (udbud["boligtype"] == boligtype)].sort_values("kvartal")
         if u.empty:
@@ -241,22 +252,33 @@ def register_callbacks(app):
         graf_style = {"display": "block", "marginTop": "20px"} if valgt else {"display": "none"}
         if valgt == "udbud" and not u.empty:
             fig = px.line(u, x="kvartal", y="antal", markers=True,
-                          title=f"Homes for sale at the end of the quarter: {region}, {BOLIGTYPER[boligtype].lower()}",
+                          title="Homes for sale at the end of each quarter",
                           labels={"kvartal": "Quarter", "antal": "Number of homes"})
         else:
-            fig = px.line(p, x="kvartal", y="pris", markers=True,
-                          title=f"Price trend: {region}, {BOLIGTYPER[boligtype].lower()}",
-                          labels={"kvartal": "Quarter", "pris": "Sales price per m² (DKK)"})
+            fig = px.line(p, x="kvartal", y="pris_fast", markers=True,
+                          title=f"Sales price per m², constant {REF_KVARTAL} prices",
+                          labels={"kvartal": "Quarter",
+                                  "pris_fast": f"Sales price per m² (DKK, constant {REF_KVARTAL} prices)"})
             if valgt == "udbud":
                 graf_style = {"display": "none"}  # No supply data yet.
         fig.update_traces(line_color="#2a78d6")
-        fig.update_layout(plot_bgcolor="white", paper_bgcolor="white")
+        fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", dragmode=False)
+        # No zooming or panning. Muted grid (Tufte): light grey horizontal lines only.
+        fig.update_xaxes(fixedrange=True, showgrid=False, linecolor="#999999", tickangle=-45)
+        fig.update_yaxes(fixedrange=True, gridcolor="#E6E6E6", zeroline=False, tickformat=",")
+
+        typ = BOLIGTYPER[boligtype].lower()
+        if valgt == "udbud" and not u.empty:
+            graf_tekst = f"Number of {typ} for sale at the end of each quarter in {region}."
+        else:
+            graf_tekst = (f"Realised sales price per m² for {typ} in {region}, in constant {REF_KVARTAL} prices "
+                          f"(adjusted for inflation). Each point is one quarter.")
 
         udbud_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "udbud" else "1px solid #dddddd"}
         pris_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "pris" else "1px solid #dddddd"}
         return (udbud_tal, udbud_periode, udbud_ændring,
                 pris_tal, pris_periode, pris_ændring,
-                fig, graf_style, udbud_style, pris_style)
+                fig, graf_style, udbud_style, pris_style, graf_tekst)
 
 
 if __name__ == "__main__":

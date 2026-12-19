@@ -10,6 +10,7 @@ Use in the combined app (see samlet.py):
                       app.layout = html.Div([..., dashboard.layout()])
                       dashboard.register_callbacks(app)
 """
+import inspect
 import json
 import math
 from pathlib import Path
@@ -118,6 +119,10 @@ KORT = "map" if NY else "mapbox"
 # "white-bg" works without internet. Change to "carto-positron" for a base map with town names.
 KORTSTIL = "white-bg"
 
+# Dash 4 sliders have a built-in number box. We add our own field (works in older Dash too), so switch it off.
+SLIDER_EKSTRA = ({"allow_direct_input": False}
+                 if "allow_direct_input" in inspect.signature(dcc.Slider.__init__).parameters else {})
+
 
 def lav_kort(region, kategori, m2, maks_pris):
     d = priser[(priser["kategori"] == kategori) & priser["kode"].isin(koder_i(region))].copy()
@@ -134,7 +139,7 @@ def lav_kort(region, kategori, m2, maks_pris):
         fig.add_trace(Choro(
             geojson=GEO, locations=mangler["kode"], z=[0] * len(mangler),
             colorscale=[[0, INGEN_DATA], [1, INGEN_DATA]], showscale=False,
-            marker_line_color="white", marker_line_width=0.5,
+            marker_line_color="#6E6E6E", marker_line_width=1,  # dark outline: visible in black and white
             text=mangler["navn"], hovertemplate="<b>%{text}</b><br>No sales in the period<extra></extra>"))
     fig.add_trace(Choro(
         geojson=GEO, locations=har["kode"], z=har["pris"] / 1e6,
@@ -163,7 +168,12 @@ FELT = {"display": "flex", "flexDirection": "column", "gap": "4px", "fontSize": 
 INPUT = {"padding": "6px", "fontSize": "15px", "width": "100%", "boxSizing": "border-box"}
 
 
-def layout():
+def layout(vis_boligtype=True):
+    """vis_boligtype=False hides the property type dropdown (samlet.py uses the one in the left panel)."""
+    boligtype_valg = [html.Div(style=FELT, children=[
+        html.Label("Property type"),
+        dcc.Dropdown(id="hs-kategori", clearable=False, value=KATEGORIER[0],
+                     options=[{"label": BOLIGTYPER.get(k, k), "value": k} for k in KATEGORIER])])] if vis_boligtype else []
     return html.Div(style={"fontFamily": "sans-serif", "maxWidth": "640px"}, children=[
         html.H3("Loan calculator", style={"margin": "0 0 8px"}),
         html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr 1fr", "gap": "12px"}, children=[
@@ -181,27 +191,28 @@ def layout():
                                           "background": "#F3F6FA", "borderRadius": "6px"}),
 
         html.H3("Map", style={"margin": "16px 0 8px"}),
-        html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "12px"}, children=[
+        html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr" if vis_boligtype else "1fr",
+                        "gap": "12px"}, children=[
             html.Div(style=FELT, children=[
                 html.Label("Region"),
                 dcc.Dropdown(id="hs-region", options=REGIONER, value=HELE_LANDET, clearable=False)]),
-            html.Div(style=FELT, children=[
-                html.Label("Property type"),
-                dcc.Dropdown(id="hs-kategori", clearable=False, value=KATEGORIER[0],
-                             options=[{"label": BOLIGTYPER.get(k, k), "value": k} for k in KATEGORIER])]),
+            *boligtype_valg,
         ]),
         html.Div(style={**FELT, "marginTop": "12px"}, children=[
             html.Label("Home size (m²)"),
             html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 90px", "gap": "12px",
                             "alignItems": "center"}, children=[
                 dcc.Slider(id="hs-m2", min=40, max=200, step=10, value=80,
-                           marks={m: str(m) for m in range(40, 201, 40)}),
-                dcc.Input(id="hs-m2-tal", type="number", value=80, min=40, max=200, step=1,
+                           marks={m: str(m) for m in range(40, 201, 40)}, **SLIDER_EKSTRA),
+                dcc.Input(id="hs-m2-tal", type="number", value=80, step=1,  # no min/max: out-of-range numbers are corrected by the callback
                           debounce=True, style=INPUT)])]),
         html.Div(id="hs-status", style={"margin": "16px 0 6px", "fontSize": "14px"}),
         dcc.Graph(id="hs-kort", config={"displayModeBar": False, "scrollZoom": True}),
+        html.Div("Colour shows what a home of the chosen size would cost, based on each municipality's average "
+                 "realised price per m² (nominal prices, latest 4 quarters).",
+                 style={"fontSize": "13px", "color": "#444", "marginTop": "4px"}),
         html.Div([html.Span("■ ", style={"color": INGEN_DATA, "fontSize": "16px"}),
-                  f"Grey: no sales in the latest 4 quarters ({PERIODE}).  ",
+                  f"Grey with dark outline: no sales in the latest 4 quarters ({PERIODE}).  ",
                   html.Span("▢ ", style={"color": BUDGETFARVE, "fontWeight": "bold", "fontSize": "16px"}),
                   "Orange outline: within budget."],
                  style={"fontSize": "12px", "color": "#444", "marginTop": "4px"}),
@@ -212,7 +223,7 @@ def layout():
 
 
 # ---------- Callbacks ----------
-def register_callbacks(app):
+def register_callbacks(app, kategori_id="hs-kategori"):
     @app.callback(
         Output("hs-resultat", "children"),
         Output("hs-status", "children"),
@@ -221,7 +232,7 @@ def register_callbacks(app):
         Input("hs-opsparing", "value"),
         Input("hs-gaeld", "value"),
         Input("hs-region", "value"),
-        Input("hs-kategori", "value"),
+        Input(kategori_id, "value"),
         Input("hs-m2", "value"),
     )
     def opdater(indkomst, opsparing, gaeld, region, kategori, m2):
