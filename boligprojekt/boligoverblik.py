@@ -19,6 +19,8 @@ import pandas as pd
 import plotly.express as px
 from dash import Dash, dcc, html, Input, Output, State, ctx
 
+from stil import FIG_FONT, FIG_TITEL, INK, LILLE, MUTED, PANEL, SOFT, STOR, TEKST
+
 MAPPE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -143,17 +145,18 @@ udbud = udbud[udbud["kvartal"] <= priser["kvartal"].max()]
 BOLIGTYPER = {"Ejerlejlighed": "Owner-occupied flats", "Parcel-/rækkehus": "Detached and terraced houses"}
 
 kort_style = {
-    "flex": "1", "minWidth": "270px", "padding": "20px",
+    "flex": "1", "minWidth": "200px", "padding": "16px", "boxSizing": "border-box",
     "border": "1px solid #dddddd", "borderRadius": "10px",
     "backgroundColor": "white", "cursor": "pointer",
 }
+KORT_P = {"margin": "4px 0"}  # text lines inside the cards
 
 def layout():
     return html.Div(style={
-        "fontFamily": "sans-serif", "padding": "20px",
-        "backgroundColor": "#fafafa", "borderRadius": "10px",
+        "fontFamily": "sans-serif", "fontSize": TEKST, "color": INK, "padding": "20px", "flex": "1",
+        "backgroundColor": PANEL, "borderRadius": "10px",
     }, children=[
-        html.H2("Housing market overview", style={"marginTop": "0"}),
+        html.H2("Housing market overview", style={"marginTop": "0", "fontSize": STOR}),
         html.P("The housing market in the Danish regions since 2022"),
 
         html.Div(style={"display": "flex", "gap": "20px", "flexWrap": "wrap"}, children=[
@@ -173,28 +176,28 @@ def layout():
         html.Div(style={"display": "flex", "gap": "20px", "flexWrap": "wrap",
                         "marginTop": "25px"}, children=[
             html.Div(id="bo-udbud-kort", n_clicks=0, style=kort_style, children=[
-                html.H3("Homes for sale"),
-                html.H2(id="bo-udbud-tal"),
-                html.P(id="bo-udbud-periode"),
-                html.P(id="bo-udbud-aendring"),
-                html.P(id="bo-udbud-hint", style={"color": "#2a78d6"}),
+                html.H3("Homes for sale", style={"fontSize": TEKST, "margin": "0 0 4px"}),
+                html.H2(id="bo-udbud-tal", style={"fontSize": STOR, "margin": "0 0 8px"}),
+                html.P(id="bo-udbud-periode", style=KORT_P),
+                html.P(id="bo-udbud-aendring", style=KORT_P),
+                html.P(id="bo-udbud-hint", style={**KORT_P, "color": "#2a78d6", "marginTop": "10px"}),
             ]),
             html.Div(id="bo-pris-kort", n_clicks=0, style=kort_style, children=[
-                html.H3("Sales price per m²"),
-                html.H2(id="bo-pris-tal"),
-                html.P(id="bo-pris-periode"),
-                html.P(id="bo-pris-aendring"),
-                html.P(id="bo-pris-hint", style={"color": "#2a78d6"}),
+                html.H3("Sales price per m²", style={"fontSize": TEKST, "margin": "0 0 4px"}),
+                html.H2(id="bo-pris-tal", style={"fontSize": STOR, "margin": "0 0 8px"}),
+                html.P(id="bo-pris-periode", style=KORT_P),
+                html.P(id="bo-pris-aendring", style=KORT_P),
+                html.P(id="bo-pris-hint", style={**KORT_P, "color": "#2a78d6", "marginTop": "10px"}),
             ]),
         ]),
 
         dcc.Store(id="bo-valgt-graf", data="pris"),  # overview first: the price trend is open from the start
         html.Div(id="bo-graf-område", style={"display": "block", "marginTop": "20px"}, children=[
             dcc.Graph(id="bo-linje", config={"displayModeBar": False, "scrollZoom": False, "doubleClick": False}),
-            html.P(id="bo-graf-tekst", style={"fontSize": "13px", "color": "#444444", "margin": "4px 0 0"}),
+            html.P(id="bo-graf-tekst", style={"fontSize": LILLE, "color": MUTED, "margin": "4px 0 0"}),
         ]),
         html.P("Sources: Finans Danmark, UDB010 (homes for sale) and BM010 (realised sales prices), deflated with the consumer price index from Statistics Denmark (PRIS01)",
-               style={"fontSize": "12px", "color": "#666666", "marginTop": "25px"}),
+               style={"fontSize": LILLE, "color": SOFT, "marginTop": "25px"}),
     ])
 
 
@@ -209,7 +212,7 @@ def register_callbacks(app):
     )
     def vælg_graf(udbud_klik, pris_klik, valgt):
         ny = "udbud" if ctx.triggered_id == "bo-udbud-kort" else "pris"
-        return None if ny == valgt else ny  # A second click hides the graph.
+        return ny  # The graph is always visible (hiding it would make the left panel shorter than the right).
 
 
     @app.callback(
@@ -264,7 +267,8 @@ def register_callbacks(app):
             if valgt == "udbud":
                 graf_style = {"display": "none"}  # No supply data yet.
         fig.update_traces(line_color="#2a78d6")
-        fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", dragmode=False)
+        fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", dragmode=False,
+                          font=FIG_FONT, title_font=FIG_TITEL)
         # No zooming or panning. Muted grid (Tufte): light grey horizontal lines only.
         # Year labels at the first quarter of each year, horizontal. Hover still shows the quarter.
         kvartaler_i_graf = list(dict.fromkeys(fig.data[0].x))
@@ -285,8 +289,8 @@ def register_callbacks(app):
         pris_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "pris" else "1px solid #dddddd"}
         # The hint under each card says what a click will do.
         udbud_aaben = valgt == "udbud" and not u.empty
-        udbud_hint = "▲ Hide the trend" if udbud_aaben else "▼ Show the trend"
-        pris_hint = "▲ Hide the trend" if valgt == "pris" else "▼ Show the trend"
+        udbud_hint = "● Shown in the chart" if udbud_aaben else "▼ Show the trend"
+        pris_hint = "● Shown in the chart" if valgt == "pris" else "▼ Show the trend"
         return (udbud_tal, udbud_periode, udbud_ændring,
                 pris_tal, pris_periode, pris_ændring,
                 fig, graf_style, udbud_style, pris_style, graf_tekst,

@@ -23,6 +23,7 @@ The two panels can also be run on their own: `python boligoverblik.py` (left pan
 | `samlet.py` | Combined app (start this one) | In the repo |
 | `boligoverblik.py` | Left panel | In the repo |
 | `dashboard.py` | Right panel | In the repo |
+| `stil.py` | The three text sizes used by both panels | In the repo |
 | `Lejlighed(1).csv` | Prices per m², owner-occupied flats, by region | Manual export from Finans Danmark (see below) |
 | `parcel_rækkehus.csv` | Prices per m², detached and terraced houses, by region | Manual export from Finans Danmark (see below) |
 | `udbud010.csv` | Homes for sale per month, by region | Manual export from Finans Danmark, table UDB010 (see below) |

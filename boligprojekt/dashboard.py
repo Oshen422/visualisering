@@ -19,6 +19,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, ctx, dcc, html, no_update
 
+from stil import FIG_FONT, INK, LILLE, MUTED, PANEL, SOFT, STOR, TEKST
+
 MAPPE = Path(__file__).parent
 
 # Lending rules: debt factor 4 (Finanstilsynet guidance) and at least 5 % down payment
@@ -164,13 +166,14 @@ def lav_kort(region, kategori, m2, maks_pris):
 
     center, zoom = udsnit(list(d["kode"]))
     fig.update_layout(**{KORT: {"style": KORTSTIL, "center": center, "zoom": zoom}},
-                      margin={"l": 0, "r": 0, "t": 0, "b": 0}, height=480, uirevision=region)
+                      margin={"l": 0, "r": 0, "t": 0, "b": 0}, height=480, uirevision=region,
+                      font=FIG_FONT)
     return fig, len(inden), len(har), len(mangler)
 
 
 # ---------- Layout ----------
-FELT = {"display": "flex", "flexDirection": "column", "gap": "4px", "fontSize": "14px"}
-INPUT = {"padding": "6px", "fontSize": "15px", "width": "100%", "boxSizing": "border-box"}
+FELT = {"display": "flex", "flexDirection": "column", "gap": "4px", "fontSize": TEKST}
+INPUT = {"padding": "6px", "fontSize": TEKST, "color": INK, "width": "100%", "boxSizing": "border-box"}
 
 
 def layout(vis_boligtype=True):
@@ -179,11 +182,13 @@ def layout(vis_boligtype=True):
         html.Label("Property type"),
         dcc.Dropdown(id="hs-kategori", clearable=False, value=KATEGORIER[0],
                      options=[{"label": BOLIGTYPER.get(k, k), "value": k} for k in KATEGORIER])])] if vis_boligtype else []
-    return html.Div(style={"fontFamily": "sans-serif", "maxWidth": "640px"}, children=[
-        html.H3("Loan calculator", style={"margin": "0 0 8px"}),
-        html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr 1fr", "gap": "12px"}, children=[
+    return html.Div(style={"fontFamily": "sans-serif", "fontSize": TEKST, "color": INK, "padding": "20px", "flex": "1",
+                           "backgroundColor": PANEL, "borderRadius": "10px"}, children=[
+        html.H3("Loan calculator", style={"margin": "0 0 8px", "fontSize": STOR}),
+        html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr 1fr", "gap": "12px",
+                                                       "alignItems": "end"}, children=[
             html.Div(style=FELT, children=[
-                html.Label("Gross income (DKK per year)"),
+                html.Label("Gross income (DKK/year)"),
                 dcc.Input(id="hs-indkomst", type="number", value=600000, step=10000, min=0, style=INPUT)]),
             html.Div(style=FELT, children=[
                 html.Label("Savings (DKK)"),
@@ -195,7 +200,7 @@ def layout(vis_boligtype=True):
         html.Div(id="hs-resultat", style={"margin": "12px 0", "padding": "10px 12px",
                                           "background": "#F3F6FA", "borderRadius": "6px"}),
 
-        html.H3("Map", style={"margin": "16px 0 8px"}),
+        html.H3("Map", style={"margin": "16px 0 8px", "fontSize": STOR}),
         html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr" if vis_boligtype else "1fr",
                         "gap": "12px"}, children=[
             html.Div(style=FELT, children=[
@@ -211,19 +216,19 @@ def layout(vis_boligtype=True):
                            marks={m: str(m) for m in range(40, 201, 40)}, **SLIDER_EKSTRA),
                 dcc.Input(id="hs-m2-tal", type="number", value=80, step=1,  # no min/max: out-of-range numbers are corrected by the callback
                           debounce=True, style=INPUT)])]),
-        html.Div(id="hs-status", style={"margin": "16px 0 6px", "fontSize": "14px"}),
+        html.Div(id="hs-status", style={"margin": "16px 0 6px", "fontSize": TEKST}),
         dcc.Graph(id="hs-kort", config={"displayModeBar": False, "scrollZoom": True}),
         html.Div("Municipalities within your budget are coloured by what a home of the chosen size would cost, based on "
                  "each municipality's average realised price per m² (nominal prices, latest 4 quarters).",
-                 style={"fontSize": "13px", "color": "#444", "marginTop": "4px"}),
-        html.Div([html.Span("■ ", style={"color": OVER_BUDGET, "fontSize": "16px"}),
+                 style={"fontSize": LILLE, "color": MUTED, "marginTop": "4px"}),
+        html.Div([html.Span("■ ", style={"color": OVER_BUDGET}),
                   "Grey: over budget.  ",
-                  html.Span("□ ", style={"fontSize": "16px"}),
+                  html.Span("□ "),
                   f"White with dark outline: no sales in the latest 4 quarters ({PERIODE})."],
-                 style={"fontSize": "12px", "color": "#444", "marginTop": "4px"}),
+                 style={"fontSize": LILLE, "color": MUTED, "marginTop": "4px"}),
         html.Div(f"Source: Finans Danmark (BM010), realised sales price per m², average {PERIODE}. "
                  f"Lending limit: {GAELDSFAKTOR} x income and at least {MIN_EGENBETALING:.0%} down payment (assumption).",
-                 style={"fontSize": "12px", "color": "#666", "marginTop": "6px"}),
+                 style={"fontSize": LILLE, "color": SOFT, "marginTop": "6px"}),
     ])
 
 
@@ -245,10 +250,10 @@ def register_callbacks(app, kategori_id="hs-kategori"):
         maks = maks_koebspris(indkomst, opsparing, gaeld)
         laan = max(0, maks - opsparing)
         resultat = [
-            html.Div("Your maximum purchase price", style={"fontSize": "13px", "color": "#555"}),
-            html.Div(kr(maks), style={"fontSize": "26px", "fontWeight": "bold"}),
+            html.Div("Your maximum purchase price", style={"fontSize": TEKST, "color": MUTED}),
+            html.Div(kr(maks), style={"fontSize": STOR, "fontWeight": "bold"}),
             html.Div(f"Loan: {kr(laan)}  |  Down payment: {kr(min(opsparing, maks))}",
-                     style={"fontSize": "13px", "color": "#555"}),
+                     style={"fontSize": TEKST, "color": MUTED}),
         ]
         fig, inden, med_data, mangler = lav_kort(region, kategori, m2, maks)
         status = [
