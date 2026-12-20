@@ -266,7 +266,7 @@ def register_callbacks(app, kategori_id="hs-kategori"):
         fig, inden, med_data, mangler = lav_kort(region, kategori, m2, maks)
         # The answer is the map's title (5-second rule); the choices are a short subtitle
         status = [
-            html.Div(f"{inden} of {med_data} municipalities within your budget",
+            html.Div(f"{inden} of {med_data} municipalities with sales are within budget",
                      style={"fontSize": STOR, "fontWeight": "bold"}),
             html.Div(f"{BOLIGTYPER.get(kategori, kategori)}, {m2} m², latest 4 quarters"
                      + (f". {mangler} with no sales (white)" if mangler else ""),
