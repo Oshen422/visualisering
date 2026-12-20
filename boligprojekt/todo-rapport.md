@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 18:30 (Overleaf er den ældste version, kopiér hele filen)
+Sidst opdateret: 2026-12-20 20:20 (Overleaf er den ældste version, kopiér hele filen)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -21,7 +21,6 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Dashboard, mere polering (fra pensum)
 
-- [ ] **Tag nyt screenshot til Figure 1** (`dashboardOverview.png`). Billedteksten i `paper.tex` er allerede skrevet til det nye dashboard, med (a) til (g) som før. Billedet findes ikke i repoet
 - [ ] **Kortet følger ikke venstre region ved start (fundet 20. december).** Venstre panel starter på Region Hovedstaden, men kortet starter på hele landet, fordi koblingen kun reagerer, når regionen ændres (`prevent_initial_call=True` i `samlet.py`). Rapportens scenarie siger, at kortet følger regionen. En lille rettelse i `samlet.py` løser det
 - [ ] **Tjek dashboardet på de andres maskiner** (`python samlet.py`, `localhost:8050`). Dagens ændringer (slider, ⓘ, titler, baggrund) er kun testet i Dash 4, ikke i Dash 2.9
 
@@ -79,6 +78,7 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Dashboard, mere polering, løst
 
+- ✅ **Nyt screenshot til Figure 1 (20. december):** `dashboardOverview.png` er taget af det nye dashboard i høj opløsning (4320 x 3282 px) med blå mærker (a) til (g) på billedet. Mærkerne passer med billedteksten i `paper.tex`, som ikke skulle ændres. Oscar har lagt billedet i Overleaf og kompileret, og Figure 1 ser rigtig ud. Billedet ligger kun i Overleaf, ikke i repoet. Tjek stadig sidetallet (se Mangler)
 - ✅ **Lommeregneren siger, hvilken grænse der bremser (20. december):** maks-prisen så ud til at stoppe ved 4 mio. uanset indkomst. Det var ikke en fejl: med 200.000 kr. i opsparing og 5 % udbetaling er grænsen 200.000 ÷ 0,05 = 4 mio. Men det lignede en fejl, så under resultatet står der nu fx "Limited by your savings: the down payment must be at least 5% of the price. With more savings, your income would allow up to DKK ...", "Limited by your income: you can borrow at most 4 x your income minus other debt." eller, uden opsparing, "You need savings for the down payment". Ny funktion `begraensning()` i `dashboard.py`. Testet med 5 tilfælde (normal, meget høj indkomst, høj opsparing, ingen opsparing, høj gæld). Rapporten har fået én sætning om det i Loan calculator (rettelse nr. 28 i `rettelser-til-overleaf.md`), og den kompilerer stadig (5 sider). Ikke committet i git endnu
 - ✅ **Boligtype som to knapper, kortere navne, ingen søgefelter (20. december, efter feedback):** boligtype er nu to knapper ved siden af hinanden ("Flats" og "Houses") i stedet for en dropdown (`dcc.RadioItems` med CSS i `assets/stil.css`), så begge valg ses, og ét klik skifter. Den fulde betydning (ejerlejligheder, parcel- og rækkehuse) står i en ny ⓘ ved labelen. Søgefeltet er slået fra i alle dropdowns (`searchable=False`). Rapporten er rettet ("a dropdown filters by region and two buttons by property type"), og rettelsen er tilføjet som nr. 27 i `rettelser-til-overleaf.md`. Testet i headless Chrome: begge paneler skifter, ingen fejl i siden. Ikke committet i git endnu
 - ✅ **Kortets titel siger "with sales" (20. december, efter feedback fra Gemini):** titlen er nu fx "55 of 77 municipalities with sales are within budget", så det er tydeligt, hvorfor der ikke står 98. Rettet i `dashboard.py`, i `paper.tex` (Visual Design) og i `rettelser-til-overleaf.md`. Rapporten kompilerer stadig (5 sider). Fravalgt fra samme feedback: dynamisk farveskala (rapporten argumenterer for en fast skala, så farver kan sammenlignes) og tusindtalsseparator i felterne (kræver tekstfelter, og "600.000" kan tolkes som 600). Ikke committet i git endnu
