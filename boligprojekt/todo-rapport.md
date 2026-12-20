@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 16:05 (fejl i beløbsfelterne rettet, +/− fjernet)
+Sidst opdateret: 2026-12-20 16:50 (normal markør over linjediagrammet)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -33,6 +33,7 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 - [ ] **Loading-indikator** på kortet
 - [ ] **Gem valgt filter i URL** (`dcc.Location`)
 - [ ] **Låneberegner:** rente, gebyrer og månedlig ydelse. Kræver kilde til rente, tal for gebyrer og et løbetids-input. Nævnt i Future Work
+- [ ] **Hover i linjediagrammet viser rå decimaler (fundet 20. december):** fx "DKK per m²=44,691.0261759" og "Quarter=2024..." uden mellemrum. Prisen bør rundes til hele kroner, fx med en `hovertemplate` i `boligoverblik.py`
 - [ ] **Knappernes blå (`#2a78d6`)** har kontrast 4.4 på hvid, lige under grænsen på 4.5. Gør den lidt mørkere, hvis I vil være helt inden for
 
 ## Repo, oprydning (boligprojekt)
@@ -106,6 +107,7 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Valgfrit, løst
 
+- ✅ **Hånd-markør over linjediagrammet fjernet (20. december):** Plotly viste en hånd, fordi zoom og træk er slået fra, men grafen kan kun hover. Én CSS-linje i `assets/stil.css` (`#bo-linje .nsewdrag.cursor-pointer { cursor: default; }`) giver nu en normal pil. Testet i headless Chrome: markøren er `default`, og hover-teksten vises stadig. Kortet er uændret. Ikke committet i git endnu
 - ✅ **Kilde til 5 % udbetaling i ⓘ (20. december):** slået op. Bekendtgørelsen om god skik for boligkredit (nu BEK nr. 1443 af 27. november 2025, i kraft 1. januar 2026, § 19, stk. 3) siger kun "en passende udbetaling" og nævner ikke 5 %. Tallet står i Finanstilsynets vejledning til bekendtgørelsen (VEJ nr. 9458 af 1. juni 2023, under § 21, stk. 3 i den gamle nummerering): 5 % af købesummen ses som udgangspunkt som passende. Samme vejledning siger, at en gældsfaktor over 4 anses for høj (under § 21, stk. 5). ⓘ-teksten i `dashboard.py` er rettet til den kilde. Pushet 20. december (commit `556ec72`)
 - ✅ **Tooltips med forklaring af "realised sales price" og "homes for sale" (20. december):** ligger nu bag ⓘ ved grafens og kortets billedtekst, med kilder. Se "Mindre tekst efter tommelfingerregler" under Dashboard
 

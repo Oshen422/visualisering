@@ -24,3 +24,7 @@ button[aria-controls="hs-indkomst"], button[aria-controls="hs-opsparing"], butto
 #hs-indkomst, #hs-opsparing, #hs-gaeld { -moz-appearance: textfield; appearance: textfield; }
 #hs-indkomst::-webkit-inner-spin-button, #hs-opsparing::-webkit-inner-spin-button, #hs-gaeld::-webkit-inner-spin-button,
 #hs-indkomst::-webkit-outer-spin-button, #hs-opsparing::-webkit-outer-spin-button, #hs-gaeld::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Line chart: normal arrow instead of a hand. Plotly shows a hand when zoom and drag are off,
+   but the chart can only be hovered, not clicked. */
+#bo-linje .nsewdrag.cursor-pointer { cursor: default; }
