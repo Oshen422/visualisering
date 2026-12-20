@@ -1,12 +1,14 @@
-"""Text sizes for the whole dashboard. Only these three are used.
+"""Text sizes for the whole dashboard. Only these four are used.
 
 LILLE  captions, sources, legend, chart axis labels and hover text
 TEKST  normal text: labels, inputs, status lines, chart titles, card titles
-STOR   the page title, panel headings and the big numbers
+STOR   panel headings, the map title and the big numbers
+TITEL  the page title only, so it stands out from the panel headings
 """
 LILLE = "12px"
 TEKST = "14px"
 STOR = "20px"
+TITEL = "28px"
 
 # Same font as the page for all Plotly figures (charts and map). Size 12 = LILLE.
 FIG_FONT = {"family": "sans-serif", "size": 12, "color": "#00008F"}  # colour = INK
@@ -26,7 +28,7 @@ ACCENT = "#2a78d6"  # blue for the line, the slider and the card hints
 
 
 def info(tekst, mod_venstre=False):
-    """Small (i) icon. The explanation and its source pop up on hover or click (CSS in samlet.py).
+    """Small (i) icon. The explanation and its source pop up on hover or click (CSS in assets/stil.css).
     mod_venstre=True opens the box to the left, for icons near the right edge of the page."""
     from dash import html
     return html.Span(className="info venstre" if mod_venstre else "info", tabIndex="0", children=[

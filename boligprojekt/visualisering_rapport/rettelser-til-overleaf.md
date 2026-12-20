@@ -112,7 +112,7 @@ Below, the user selects a home size with a slider or a number field (f). The map
 **Erstat med:**
 ```latex
 \paragraph*{Text and explanations.}
-Text is limited to three sizes, and all text is dark blue on white panels, placed on a light blue page background. Titles are short and captions are one line. Longer explanations of terms, calculation methods and sources are placed behind (i) icons, which open on hover or click, so text does not compete with the data.
+Text is limited to four sizes, one of them used only for the page title, and all text is dark blue on white panels, placed on a light blue page background. Titles are short and captions are one line. Longer explanations of terms, calculation methods and sources are placed behind (i) icons, which open on hover or click, so text does not compete with the data.
 
 \paragraph*{Accessibility.}
 ```
@@ -186,7 +186,7 @@ and the key figure cards, the loan result and the map title state the period and
 
 **Erstat med:**
 ```latex
-\textbf{Consistency and standards.} Both panels use the same dropdown and card style, the same three text sizes and the same colours, and the map's colour scale
+\textbf{Consistency and standards.} Both panels use the same dropdown and card style, the same text sizes and the same colours, and the map's colour scale
 ```
 
 ## 16. Evaluation, Consistency and standards (regionsnavne)
@@ -234,7 +234,7 @@ rather than requiring the user to look it up elsewhere. The card that is not sel
 
 **Erstat med:**
 ```latex
-\textbf{Aesthetic and minimalist design.} The layout uses white panels on a light blue background, three text sizes, a single sequential colour scale and a small, consistent colour palette, with no decorative chart elements, which keeps the data-ink ratio high. Titles are short, captions are one line, and longer explanations are placed behind (i) icons.
+\textbf{Aesthetic and minimalist design.} The layout uses white panels on a light blue background, four text sizes, a single sequential colour scale and a small, consistent colour palette, with no decorative chart elements, which keeps the data-ink ratio high. Titles are short, captions are one line, and longer explanations are placed behind (i) icons.
 ```
 
 ## 20. Evaluation, Help and documentation

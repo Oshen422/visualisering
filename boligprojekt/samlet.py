@@ -10,7 +10,7 @@ from dash import Dash, Input, Output, html
 
 import boligoverblik
 import dashboard
-from stil import INK, STOR, TEKST
+from stil import INK, TEKST, TITEL
 
 app = Dash(__name__, title="Housing dashboard")
 
@@ -20,7 +20,7 @@ SIDE = {"flex": "1 1 520px", "minWidth": "0", "display": "flex", "flexDirection"
 
 app.layout = html.Div(style={"maxWidth": "1400px", "margin": "auto", "padding": "20px",
                              "fontFamily": "sans-serif", "fontSize": TEKST, "color": INK}, children=[
-    html.H1("The housing market in Denmark", style={"marginTop": "0", "fontSize": STOR}),
+    html.H1("The housing market in Denmark", style={"marginTop": "0", "fontSize": TITEL}),
     html.Div(style={"display": "flex", "gap": "24px", "flexWrap": "wrap",
                     "alignItems": "stretch"}, children=[
         html.Div(style=SIDE, children=[boligoverblik.layout()]),
