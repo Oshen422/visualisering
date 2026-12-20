@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 12:45 (større sidetitel, 28 px)
+Sidst opdateret: 2026-12-20 16:05 (fejl i beløbsfelterne rettet, +/− fjernet)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -79,6 +79,7 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Dashboard, mere polering, løst
 
+- ✅ **Fejl: beløb, der ikke gik op i 10.000, blev røde (20. december):** indkomst, opsparing og anden gæld havde `step=10000`, så browseren kaldte fx 599.000 ugyldigt, farvede feltet rødt og sendte ingen værdi, og så regnede lommeregneren med 0. Nu har felterne `step="any"`, og +/− knapperne er fjernet fra de tre felter (CSS i `assets/stil.css`), så alle beløb kan tastes. Negative tal er stadig ugyldige (`min=0`). Testet i headless Chrome: 599.000, 555.555 og 450.000 giver de rigtige købspriser. m²-feltet er uændret. Ikke committet i git endnu
 - ✅ **Større sidetitel (20. december):** sidetitlen "The housing market in Denmark" er nu 28 px (ny størrelse `TITEL` i `stil.py`), så den skiller sig ud fra panelernes overskrifter på 20 px. Før havde den samme størrelse som dem. Der er nu 4 størrelser: 12, 14, 20 og 28 px. Forslag fra Oscars kæreste. Rapporten er rettet fra "three" til "four text sizes" i `paper.tex` og i `rettelser-til-overleaf.md`, og den kompilerer stadig (5 sider). Testet i headless Chrome. Ikke committet i git endnu
 - ✅ **"Kortet er nominelt" og "Equal-area" flyttet (20. december):** de handler om rapporten, så de står nu under Små rettelser. "Kortet er nominelt" var en dublet af PRIS01-punktet og er lagt sammen med det
 - ✅ **Symbolerne ▼ og ● fjernet (20. december):** teksten under kortene er nu kun "Show the trend" og "Shown in the chart". Ændring i `boligoverblik.py`. Pushet 20. december (commit `556ec72`)

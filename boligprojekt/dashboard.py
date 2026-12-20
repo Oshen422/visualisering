@@ -189,13 +189,13 @@ def layout(vis_boligtype=True):
                                                        "alignItems": "end"}, children=[
             html.Div(style=FELT, children=[
                 html.Label("Gross income (DKK/year)"),
-                dcc.Input(id="hs-indkomst", type="number", value=600000, step=10000, min=0, style=INPUT)]),
+                dcc.Input(id="hs-indkomst", type="number", value=600000, step="any", min=0, style=INPUT)]),
             html.Div(style=FELT, children=[
                 html.Label("Savings (DKK)"),
-                dcc.Input(id="hs-opsparing", type="number", value=200000, step=10000, min=0, style=INPUT)]),
+                dcc.Input(id="hs-opsparing", type="number", value=200000, step="any", min=0, style=INPUT)]),
             html.Div(style=FELT, children=[
                 html.Label("Other debt (DKK)"),
-                dcc.Input(id="hs-gaeld", type="number", value=0, step=10000, min=0, style=INPUT)]),
+                dcc.Input(id="hs-gaeld", type="number", value=0, step="any", min=0, style=INPUT)]),
         ]),
         html.Div(id="hs-resultat", style={"margin": "12px 0", "padding": "10px 12px",
                                           "background": "#F3F6FA", "borderRadius": "6px"}),

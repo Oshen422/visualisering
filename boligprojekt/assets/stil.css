@@ -17,3 +17,10 @@ body { margin: 0; background: #E6EDF7; }
               border: 1px solid #2a78d6; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 80, 0.15); }
 .info:hover .info-tekst, .info:focus .info-tekst { display: block !important; }
 .info.venstre .info-tekst { left: auto; right: -8px; }
+
+/* Amount fields (income, savings, debt): no +/- buttons, so any amount can be typed.
+   Dash 4 draws its own buttons; older Dash and the browser show small arrows instead. */
+button[aria-controls="hs-indkomst"], button[aria-controls="hs-opsparing"], button[aria-controls="hs-gaeld"] { display: none; }
+#hs-indkomst, #hs-opsparing, #hs-gaeld { -moz-appearance: textfield; appearance: textfield; }
+#hs-indkomst::-webkit-inner-spin-button, #hs-opsparing::-webkit-inner-spin-button, #hs-gaeld::-webkit-inner-spin-button,
+#hs-indkomst::-webkit-outer-spin-button, #hs-opsparing::-webkit-outer-spin-button, #hs-gaeld::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
