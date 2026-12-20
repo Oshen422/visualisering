@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 12:05 (oprydning færdig og pushet, commit 556ec72)
+Sidst opdateret: 2026-12-20 12:20 (rapporten opdateret i repo-kopien, liste til Overleaf lavet)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -9,34 +9,20 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 ## Mangler (skal gøres af jer)
 
 - [ ] **Forfatternavne.** `Firstname Lastname` står to gange i `\author`
-- [ ] **Kompilér og tjek sidetal** (kurset siger 3 til 6 sider). Ny Evaluation-sektion kan have gjort den for lang. Forkort evt. Evaluation-listen
+- [ ] **Kompilér og tjek sidetal** (kurset siger 3 til 6 sider). Repo-kopien fylder 5 sider (før 4), hvor side 5 kun er kilder. Testet med et pladsholderbillede, så tjek igen med det rigtige screenshot. Toppen af side 1 er 18 pt for høj, fordi billedteksten til Figure 1 er længere
 - [ ] **Acknowledgements.** Udkommenteret nederst i `paper.tex`. Aktivér og tak vejleder, eller slet
 - [ ] **Konklusion.** Fjern `\todo` når dashboardet er endeligt (det er det nu, set fra min side)
 - [ ] **Titel.** Nuværende er beholdt. Alternativer: "Can I Afford It? A Dashboard Connecting Danish Housing Prices to Personal Finances" eller "From Market Overview to Budget: An Interactive Dashboard for the Danish Housing Market"
 
 ## Små rettelser i teksten
 
-Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenumre herunder kan være anderledes i Overleaf. Søg på sætningerne i stedet.
-
-- [ ] **Terminology: dashboardet forklarer nu begreberne (nyt, 20. december).** Afsnittet siger, at grænsefladen ikke forklarer "realised sales price" og "homes for sale", og henviser til `NATRAPPORT.md`. Begge dele er forkerte nu, for forklaringerne ligger bag ⓘ. Find: "The interface does not currently explain these terms in place; we suggest adding short explanations or tooltips to the dashboard, and describe this suggestion in \texttt{NATRAPPORT.md} rather than changing the dashboard code here." Erstat med: "The dashboard explains both terms in short tooltips, shown when the user hovers over or clicks the (i) icon next to the chart and map captions." Fjern også `NATRAPPORT.md` i den udkommenterede Acknowledgements-linje
-- [ ] **Rapporten skal beskrive det nye dashboard (samlet, 20. december).** Tjek Figure 1, billedteksten, Evaluation og Accessibility for:
-  - Kortets farver: blå efter pris inden for budget, grå over budget, hvid med mørk kant uden salg (ikke orange kant). Billedtekst (g): "an orange outline marks the municipalities within the user's budget" → "municipalities within the user's budget are coloured by price, and municipalities over the budget are grey"
-  - Kortets titel er nu svaret, fx "55 of 77 municipalities within your budget"
-  - Grafen hedder "Sales price per m²" og kan ikke skjules. Kortene viser "Show the trend" og "Shown in the chart" (før: "Click to show or hide the trend")
-  - Lyseblå baggrund, mørkeblå tekst, blå slider, kun 3 skriftstørrelser
-  - Forklaringer med kilder bag ⓘ. Kan nævnes i Evaluation under "Aesthetic and minimalist design"
-- [ ] **Paneler hænger nu sammen.** Limitations siger "the two panels currently operate independently, so the user has to select the region in both". Det passer ikke længere: boligtype er fælles, og regionen til venstre styrer kortet. Ret også billedteksten til Figure 1 ((a), (d), (f)) og scenariet ("She selects the region and property type on the map"). Udkast er sendt til drengene (19. december)
-- [ ] **Dashboardet er på engelsk.** Evaluation, heuristikken "Match with the real world", siger "The interface is in Danish". Ret til, at grænsefladen er på engelsk, mens regions-, kommune- og kildenavne er de danske originaler fra Finans Danmark
-- [ ] **Deflaterede tal.** Eksemplet siger "risen by almost 39 %". Det er den nominelle stigning (+38.8 %, Region Hovedstaden, ejerlejligheder, 2022Q1 til 2026Q2). I faste 2026Q2 priser er den +23.5 %. Ret til "almost 24 %" eller "about 23.5 % in real terms", og skriv at priserne er deflateret med forbrugerprisindekset
-- [ ] **Kilde PRIS01 i `references.bib`:** Danmarks Statistik, Forbrugerprisindeks (PRIS01, 2025=100), hentet 19. december 2026. Beskriv metoden i Data-afsnittet: kvartalsgennemsnit af månedsindekset, priser omregnet til 2026Q2 priser. Nævn, at kortet (gennemsnit af de seneste 4 kvartaler) stadig er nominelt, fordi det er et øjebliksbillede uden tidsudvikling
-- [ ] **Kilde til 5 % udbetaling.** Hvis rapporten nævner 5 % udbetaling, så citér Finanstilsynets vejledning (VEJ nr. 9458 af 1. juni 2023), ikke bekendtgørelsen, for bekendtgørelsen nævner ikke 5 %. Tilføj den i `references.bib`. Tjek også rapportens "§ 21, stk. 4" om gældsfaktoren: i den nuværende bekendtgørelse (BEK nr. 1443/2025) hedder reglerne § 19, og i vejledningen ligger gældsfaktoren under § 21, stk. 5 (gammel nummerering). Jeg har ikke set kilden `finanstilsynet2025`, så den kan godt være rigtig
-- [ ] **BM010 mod BM011.** Limitations siger "postcode-level BM010 data", men postnummerfilen er BM011 (se `fetch_finansdk.py` og Kilder-dokumentet). Ret teksten og tilføj BM011 i `references.bib`
-- [ ] **Equal-area.** Kortet bruger Web Mercator, og forelæsning 9 siger helst equal-area. Skriv det som begrænsning (Danmark er lille, så forvrængningen er minimal)
-- [ ] **Udbudspriser.** Intro siger udbudspriser er "typically well above" salgspriser uden kilde. Data-afsnittet siger kun "higher". Gør det ens, eller tilføj kilde (fx Boligsiden)
+- [ ] **Overfør rettelserne til Overleaf (nyt, 20. december).** Alle rapportrettelser er lavet i `paper.tex` og `references.bib` i repoet. Listen `visualisering_rapport/rettelser-til-overleaf.md` har 26 "find denne tekst, erstat med denne" plus de nye kilder. Hvis ingen har ændret i Overleaf siden 19. december, er det nemmest at kopiere hele `paper.tex` og `references.bib` over
+- [ ] **Tjek tabeltitlen for BM011** i `references.bib` (`finansdanmark2026bm011`). Den er skrevet ud fra `fetch_finansdk.py`, ikke slået op i statistikbanken
 
 ## Dashboard, mere polering (fra pensum)
 
-- [ ] **Tag nye screenshots til Figure 1.** Dashboardet ser helt anderledes ud end i rapporten. Alt er committet nu, så de kan tages
+- [ ] **Tag nyt screenshot til Figure 1** (`dashboardOverview.png`). Billedteksten i `paper.tex` er allerede skrevet til det nye dashboard, med (a) til (g) som før. Billedet findes ikke i repoet
+- [ ] **Kortet følger ikke venstre region ved start (fundet 20. december).** Venstre panel starter på Region Hovedstaden, men kortet starter på hele landet, fordi koblingen kun reagerer, når regionen ændres (`prevent_initial_call=True` i `samlet.py`). Rapportens scenarie siger, at kortet følger regionen. En lille rettelse i `samlet.py` løser det
 - [ ] **Tjek dashboardet på de andres maskiner** (`python samlet.py`, `localhost:8050`). Dagens ændringer (slider, ⓘ, titler, baggrund) er kun testet i Dash 4, ikke i Dash 2.9
 
 ## Valgfrit
@@ -68,6 +54,21 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 ## Små rettelser i teksten, løst
 
+- ✅ **Rapporten opdateret i repo-kopien (20. december):** 26 rettelser i `paper.tex` og 4 i `references.bib`. Tjekket: kompilerer uden fejl og uden manglende kilder, alle gamle formuleringer er væk, og alle nye er med. Filerne på Oscars computer er identiske med mine. Ikke committet i git endnu. Rettelserne:
+  - Figure 1, billedtekst: nyt kort (blå, grå, hvid), kortets titel, delte valg, faste priser, mærkat på seneste punkt, ⓘ
+  - Abstract: priser justeret for inflation
+  - Intro: "typically well above" → "typically higher than", så det passer med Data-afsnittet
+  - Data: faste 2026Q2 priser, nyt afsnit om deflatering med PRIS01, og at kortet er nominelt
+  - Loan calculator: 5 % udbetaling med kilde til Finanstilsynets vejledning (VEJ nr. 9458/2023)
+  - Visual Design: venstre panel (grafen kan ikke skjules, kort skifter graf, mærkat), højre panel (kortet følger venstre region, titel med svaret, grå over budget, hvid uden salg), nyt afsnit "Text and explanations"
+  - Accessibility: grå over budget i stedet for orange kant, ærligt om at lyseblå og grå kan ligne hinanden i gråtoner, kontrast på mindst 7:1
+  - Terminology: begreberne forklares nu i ⓘ, `NATRAPPORT.md` fjernet
+  - Evaluation: engelsk interface, delte valg, ens regionsnavne på engelsk, m² holdes inden for 40 til 200, "Show the trend" som hint, tre skriftstørrelser, ⓘ med kilder som hjælp
+  - Scenario: "almost 39 %" → "almost 24 % after adjusting for inflation", kortet følger regionen
+  - Limitations: BM010 → BM011 med kilde, koblingen er envejs, Web Mercator i stedet for equal-area (op til ca. 18 % større areal i nord)
+  - Future work: tovejs kobling mellem panelerne
+  - Acknowledgements-kommentar: `NATRAPPORT.md` fjernet
+  - `references.bib`: nye kilder `dst2026pris01`, `finanstilsynet2023vejledning`, `finansdanmark2026bm011`, og `li2018homeseeker` rettet fra `@inproceedings` til `@article`
 - ✅ Kilde-URL'er til Nordea, Danske Bank og Boligsiden opdateret
 - ✅ Alle `\cite`-nøgler findes i `references.bib`
 - ✅ Gældsfaktor 4: kilde er Finanstilsynets vejledende udtalelse om § 21, stk. 4 (`finanstilsynet2025`)
