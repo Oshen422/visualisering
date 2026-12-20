@@ -1,5 +1,7 @@
 # Rettelser til Overleaf (20. december 2026)
 
+> **Afløst 20. december kl. 18:30.** Overleaf viste sig at være den ældste version (samme som `arkiv/paper.tex.orig`), så mange af sætningerne herunder findes ikke i Overleaf. Kopiér i stedet hele `paper.tex` og `references.bib` fra repoet ind i Overleaf. Forfatterlinjen fra Overleaf (Oscar Hannibal Henum) er allerede sat ind i repoets `paper.tex`. Listen herunder kan bruges til at se, hvad der er ændret.
+
 Alle rettelser er allerede lavet i `paper.tex` og `references.bib` i repoet (`boligprojekt/visualisering_rapport/`). Overleaf-versionen kan være lidt anderledes end repo-kopien, så søg på teksten under **Find**. Hvis den ikke findes præcist, så find det tilsvarende sted.
 
 Den nemmeste vej: kopiér hele `paper.tex` og `references.bib` fra repoet ind i Overleaf, hvis ingen har ændret i Overleaf siden 19. december.
@@ -319,6 +321,30 @@ Left commented out; see NATRAPPORT.md.}
 **Erstat med:**
 ```latex
 Left commented out.}
+```
+
+## 27. Visual Design, Shneiderman (boligtype er nu to knapper)
+
+**Find:**
+```latex
+dropdowns filter by region and property type,
+```
+
+**Erstat med:**
+```latex
+a dropdown filters by region and two buttons by property type,
+```
+
+## 28. Loan calculator (lommeregneren siger nu, hvilken grænse der bremser)
+
+**Find:**
+```latex
+The calculator shows the maximum purchase price together with the resulting loan and down payment (Figure~\ref{fig:teaser}e).
+```
+
+**Erstat med:**
+```latex
+The calculator shows the maximum purchase price together with the resulting loan and down payment (Figure~\ref{fig:teaser}e), and a short sentence states which of the two limits applies. Without it, a user with a high income but little savings would see a low maximum price and could take it for an error.
 ```
 
 ## references.bib

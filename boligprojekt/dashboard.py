@@ -36,7 +36,7 @@ HELE_LANDET = "Whole country"
 KBH = "Copenhagen and surroundings"
 
 # Display names for the property types (the values in the data stay in Danish).
-BOLIGTYPER = {"Ejerlejlighed": "Owner-occupied flats", "Parcel-/rækkehus": "Detached and terraced houses"}
+BOLIGTYPER = {"Ejerlejlighed": "Flats", "Parcel-/rækkehus": "Houses"}  # short labels; full names in the (i) text
 KBH_LANDSDELE = ["Landsdel København by", "Landsdel Københavns omegn"]
 
 # ---------- Data ----------
@@ -106,6 +106,18 @@ def udsnit(koder, bredde=560, hoejde=480):
 
 def kr(x):
     return f"DKK {x:,.0f}"
+
+
+def begraensning(indkomst, opsparing, gaeld):
+    """Says which of the two limits sets the maximum price, so a low result does not look like an error."""
+    graense_indkomst = max(0, indkomst * GAELDSFAKTOR - gaeld) + opsparing
+    graense_opsparing = opsparing / MIN_EGENBETALING
+    if opsparing <= 0:
+        return f"You need savings for the down payment: at least {MIN_EGENBETALING:.0%} of the price."
+    if graense_opsparing < graense_indkomst:
+        return (f"Limited by your savings: the down payment must be at least {MIN_EGENBETALING:.0%} of the price. "
+                f"With more savings, your income would allow up to {kr(graense_indkomst)}.")
+    return f"Limited by your income: you can borrow at most {GAELDSFAKTOR} x your income minus other debt."
 
 
 def maks_koebspris(indkomst, opsparing, gaeld):
@@ -180,7 +192,7 @@ def layout(vis_boligtype=True):
     """vis_boligtype=False hides the property type dropdown (samlet.py uses the one in the left panel)."""
     boligtype_valg = [html.Div(style=FELT, children=[
         html.Label("Property type"),
-        dcc.Dropdown(id="hs-kategori", clearable=False, value=KATEGORIER[0],
+        dcc.Dropdown(id="hs-kategori", clearable=False, searchable=False, value=KATEGORIER[0],
                      options=[{"label": BOLIGTYPER.get(k, k), "value": k} for k in KATEGORIER])])] if vis_boligtype else []
     return html.Div(style={"fontFamily": "sans-serif", "fontSize": TEKST, "color": INK, "padding": "20px", "flex": "1",
                            "backgroundColor": PANEL, "borderRadius": "10px"}, children=[
@@ -205,7 +217,7 @@ def layout(vis_boligtype=True):
                         "gap": "12px"}, children=[
             html.Div(style=FELT, children=[
                 html.Label("Region"),
-                dcc.Dropdown(id="hs-region", options=REGIONER, value=HELE_LANDET, clearable=False)]),
+                dcc.Dropdown(id="hs-region", options=REGIONER, value=HELE_LANDET, clearable=False, searchable=False)]),
             *boligtype_valg,
         ]),
         html.Div(style={**FELT, "marginTop": "12px"}, children=[
@@ -262,6 +274,8 @@ def register_callbacks(app, kategori_id="hs-kategori"):
             html.Div(kr(maks), style={"fontSize": STOR, "fontWeight": "bold"}),
             html.Div(f"Loan: {kr(laan)}  |  Down payment: {kr(min(opsparing, maks))}",
                      style={"fontSize": TEKST, "color": MUTED}),
+            html.Div(begraensning(indkomst, opsparing, gaeld),
+                     style={"fontSize": TEKST, "color": INK, "marginTop": "6px"}),
         ]
         fig, inden, med_data, mangler = lav_kort(region, kategori, m2, maks)
         # The answer is the map's title (5-second rule); the choices are a short subtitle

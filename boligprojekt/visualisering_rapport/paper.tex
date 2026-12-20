@@ -29,7 +29,7 @@
 \author[Lastname et al.]
 {\parbox{\textwidth}{\centering
 Firstname Lastname,
-Firstname Lastname,
+Oscar Hannibal Henum (Oshen25),
 Emil M{\o}lgaard Hansen
         }
         \\
@@ -102,12 +102,12 @@ The typical financing of a home in Denmark consists of a mortgage loan covering 
 \[
   P_{\max} = \min\left(4I - D + S,\; \frac{S}{0.05}\right),
 \]
-where $I$ is income, $D$ other debt and $S$ savings. The calculator shows the maximum purchase price together with the resulting loan and down payment (Figure~\ref{fig:teaser}e). On the map, the price of a home of the selected size in a municipality is the municipal price per m\textsuperscript{2} multiplied by the chosen number of square metres; municipalities where this price is at most $P_{\max}$ are marked as within budget. A debt factor of 4 is not a legal ceiling, but the Danish FSA treats a debt factor above 4 as high by default when assessing a borrower's creditworthiness~\cite{finanstilsynet2025}, which is why we use it as the calculator's limit. The calculator does not include interest rates, fees or the monthly payment; see Future Work.
+where $I$ is income, $D$ other debt and $S$ savings. The calculator shows the maximum purchase price together with the resulting loan and down payment (Figure~\ref{fig:teaser}e), and a short sentence states which of the two limits applies. Without it, a user with a high income but little savings would see a low maximum price and could take it for an error. On the map, the price of a home of the selected size in a municipality is the municipal price per m\textsuperscript{2} multiplied by the chosen number of square metres; municipalities where this price is at most $P_{\max}$ are marked as within budget. A debt factor of 4 is not a legal ceiling, but the Danish FSA treats a debt factor above 4 as high by default when assessing a borrower's creditworthiness~\cite{finanstilsynet2025}, which is why we use it as the calculator's limit. The calculator does not include interest rates, fees or the monthly payment; see Future Work.
 
 %-------------------------------------------------------------------------
 \section{Visual Design}
 
-The dashboard consists of two panels side by side (Figure~\ref{fig:teaser}). The layout follows the principle of ``overview first, zoom and filter, then details on demand''~\cite{shneiderman1996eyes}: key figures give the overview, dropdowns filter by region and property type, and the development over time and per-municipality values are shown on demand.
+The dashboard consists of two panels side by side (Figure~\ref{fig:teaser}). The layout follows the principle of ``overview first, zoom and filter, then details on demand''~\cite{shneiderman1996eyes}: key figures give the overview, a dropdown filters by region and two buttons by property type, and the development over time and per-municipality values are shown on demand.
 
 \paragraph*{Market overview (left panel).}
 After selecting a region and property type (a), the user sees two key figure cards: the number of homes for sale at the end of the latest quarter (b) and the realised sales price per m\textsuperscript{2} in constant 2026Q2 prices (c) (T1). Each card combines a number, the period it refers to and a short sentence with the percentage change since 2022Q1, for prices the real change after adjusting for inflation, so the figures can be understood without prior knowledge. Below the cards, a line chart shows the development per quarter of the selected key figure (d) (T2). The chart is always visible; clicking the other card switches the chart, and the selected card is marked with a blue border. The latest value is labelled at the end of the line, so it can be read without the y-axis. Comparison between regions is done by switching region in the dropdown. The region and property type chosen here also apply to the right panel.

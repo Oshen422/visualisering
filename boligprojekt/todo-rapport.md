@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 17:10 (kortets titel siger "with sales")
+Sidst opdateret: 2026-12-20 18:30 (Overleaf er den ældste version, kopiér hele filen)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -8,7 +8,7 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Mangler (skal gøres af jer)
 
-- [ ] **Forfatternavne.** `Firstname Lastname` står to gange i `\author`
+- [ ] **Forfatternavne.** Én `Firstname Lastname` mangler stadig. Overvej, om "(Oshen25)" efter Oscars navn skal stå i en afleveret rapport
 - [ ] **Kompilér og tjek sidetal** (kurset siger 3 til 6 sider). Repo-kopien fylder 5 sider (før 4), hvor side 5 kun er kilder. Testet med et pladsholderbillede, så tjek igen med det rigtige screenshot. Toppen af side 1 er 18 pt for høj, fordi billedteksten til Figure 1 er længere
 - [ ] **Acknowledgements.** Udkommenteret nederst i `paper.tex`. Aktivér og tak vejleder, eller slet
 - [ ] **Konklusion.** Fjern `\todo` når dashboardet er endeligt (det er det nu, set fra min side)
@@ -16,7 +16,7 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Små rettelser i teksten
 
-- [ ] **Overfør rettelserne til Overleaf (nyt, 20. december).** Alle rapportrettelser er lavet i `paper.tex` og `references.bib` i repoet. Listen `visualisering_rapport/rettelser-til-overleaf.md` har 26 "find denne tekst, erstat med denne" plus de nye kilder. Hvis ingen har ændret i Overleaf siden 19. december, er det nemmest at kopiere hele `paper.tex` og `references.bib` over
+- [ ] **Kopiér hele `paper.tex` og `references.bib` fra repoet ind i Overleaf (vigtigst, 20. december).** Overleaf er den ældste version: den er identisk med `arkiv/paper.tex.orig`, bortset fra Oscars navn i forfatterlisten. Den mangler derfor Evaluation, Terminology, Li et al. og Rudolph et al., Finanstilsynet-kilderne, deflateringen og alle dagens rettelser, og har stadig 13 `\todo`. Repoets version har kun 1 `\todo` (konklusionen). Oscars navn fra Overleaf er sat ind i repoets `paper.tex`, så intet går tabt ved at kopiere. Listen med "find og erstat" er afløst, fordi mange af sætningerne ikke findes i Overleaf. Husk også `references.bib`, ellers mangler 7 kilder. Tjek, at `dashboardOverview.png` stadig ligger i Overleaf
 - [ ] **Tjek tabeltitlen for BM011** i `references.bib` (`finansdanmark2026bm011`). Den er skrevet ud fra `fetch_finansdk.py`, ikke slået op i statistikbanken
 
 ## Dashboard, mere polering (fra pensum)
@@ -79,6 +79,8 @@ Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet æn
 
 ## Dashboard, mere polering, løst
 
+- ✅ **Lommeregneren siger, hvilken grænse der bremser (20. december):** maks-prisen så ud til at stoppe ved 4 mio. uanset indkomst. Det var ikke en fejl: med 200.000 kr. i opsparing og 5 % udbetaling er grænsen 200.000 ÷ 0,05 = 4 mio. Men det lignede en fejl, så under resultatet står der nu fx "Limited by your savings: the down payment must be at least 5% of the price. With more savings, your income would allow up to DKK ...", "Limited by your income: you can borrow at most 4 x your income minus other debt." eller, uden opsparing, "You need savings for the down payment". Ny funktion `begraensning()` i `dashboard.py`. Testet med 5 tilfælde (normal, meget høj indkomst, høj opsparing, ingen opsparing, høj gæld). Rapporten har fået én sætning om det i Loan calculator (rettelse nr. 28 i `rettelser-til-overleaf.md`), og den kompilerer stadig (5 sider). Ikke committet i git endnu
+- ✅ **Boligtype som to knapper, kortere navne, ingen søgefelter (20. december, efter feedback):** boligtype er nu to knapper ved siden af hinanden ("Flats" og "Houses") i stedet for en dropdown (`dcc.RadioItems` med CSS i `assets/stil.css`), så begge valg ses, og ét klik skifter. Den fulde betydning (ejerlejligheder, parcel- og rækkehuse) står i en ny ⓘ ved labelen. Søgefeltet er slået fra i alle dropdowns (`searchable=False`). Rapporten er rettet ("a dropdown filters by region and two buttons by property type"), og rettelsen er tilføjet som nr. 27 i `rettelser-til-overleaf.md`. Testet i headless Chrome: begge paneler skifter, ingen fejl i siden. Ikke committet i git endnu
 - ✅ **Kortets titel siger "with sales" (20. december, efter feedback fra Gemini):** titlen er nu fx "55 of 77 municipalities with sales are within budget", så det er tydeligt, hvorfor der ikke står 98. Rettet i `dashboard.py`, i `paper.tex` (Visual Design) og i `rettelser-til-overleaf.md`. Rapporten kompilerer stadig (5 sider). Fravalgt fra samme feedback: dynamisk farveskala (rapporten argumenterer for en fast skala, så farver kan sammenlignes) og tusindtalsseparator i felterne (kræver tekstfelter, og "600.000" kan tolkes som 600). Ikke committet i git endnu
 - ✅ **Fejl: beløb, der ikke gik op i 10.000, blev røde (20. december):** indkomst, opsparing og anden gæld havde `step=10000`, så browseren kaldte fx 599.000 ugyldigt, farvede feltet rødt og sendte ingen værdi, og så regnede lommeregneren med 0. Nu har felterne `step="any"`, og +/− knapperne er fjernet fra de tre felter (CSS i `assets/stil.css`), så alle beløb kan tastes. Negative tal er stadig ugyldige (`min=0`). Testet i headless Chrome: 599.000, 555.555 og 450.000 giver de rigtige købspriser. m²-feltet er uændret. Ikke committet i git endnu
 - ✅ **Større sidetitel (20. december):** sidetitlen "The housing market in Denmark" er nu 28 px (ny størrelse `TITEL` i `stil.py`), så den skiller sig ud fra panelernes overskrifter på 20 px. Før havde den samme størrelse som dem. Der er nu 4 størrelser: 12, 14, 20 og 28 px. Forslag fra Oscars kæreste. Rapporten er rettet fra "three" til "four text sizes" i `paper.tex` og i `rettelser-til-overleaf.md`, og den kompilerer stadig (5 sider). Testet i headless Chrome. Ikke committet i git endnu

@@ -142,7 +142,7 @@ udbud = udbud[udbud["kvartal"] <= priser["kvartal"].max()]
 # ---------- Layout ----------
 
 # Display names for the property types (the values in the data stay in Danish).
-BOLIGTYPER = {"Ejerlejlighed": "Owner-occupied flats", "Parcel-/rækkehus": "Detached and terraced houses"}
+BOLIGTYPER = {"Ejerlejlighed": "Flats", "Parcel-/rækkehus": "Houses"}  # short labels; full names in the (i) text
 
 kort_style = {
     "flex": "1", "minWidth": "200px", "padding": "16px", "boxSizing": "border-box",
@@ -163,13 +163,16 @@ def layout():
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
                 html.Label("Region (the map follows your choice)"),
                 dcc.Dropdown(id="bo-region", options=regioner,
-                             value="Region Hovedstaden", clearable=False),
+                             value="Region Hovedstaden", clearable=False, searchable=False),
             ]),
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
-                html.Label("Property type (used in both panels)"),
-                dcc.Dropdown(id="bo-boligtype",
-                             options=[{"label": navn, "value": kode} for kode, navn in BOLIGTYPER.items()],
-                             value="Ejerlejlighed", clearable=False),
+                html.Label(["Property type (used in both panels)",
+                            info("Flats: owner-occupied flats (ejerlejligheder). Houses: detached and terraced "
+                                 "houses (parcel- og rækkehuse). Same groups as in Finans Danmark's statistics.")]),
+                # Two buttons instead of a dropdown: both choices are visible, and one click switches
+                dcc.RadioItems(id="bo-boligtype", className="knapvalg", inline=True,
+                               options=[{"label": navn, "value": kode} for kode, navn in BOLIGTYPER.items()],
+                               value="Ejerlejlighed"),
             ]),
         ]),
 
