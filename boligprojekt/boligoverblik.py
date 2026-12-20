@@ -257,12 +257,12 @@ def register_callbacks(app):
         graf_style = {"display": "block", "marginTop": "20px"} if valgt else {"display": "none"}
         if valgt == "udbud" and not u.empty:
             fig = px.line(u, x="kvartal", y="antal", markers=True,
-                          title=f"Homes for sale<br><span style='font-size:{LILLE}'>Number at the end of each quarter</span>",
+                          title=f"<b>Homes for sale</b><br><span style='font-size:{LILLE};color:{MUTED}'>Number at the end of each quarter</span>",
                           labels={"kvartal": "Quarter", "antal": "Number of homes"})
             sidste_x, sidste_y, maerkat = u["kvartal"].iloc[-1], u["antal"].iloc[-1], f"{u['antal'].iloc[-1]:,}"
         else:
             fig = px.line(p, x="kvartal", y="pris_fast", markers=True,
-                          title=f"Sales price per m²<br><span style='font-size:{LILLE}'>DKK, constant {REF_KVARTAL} prices</span>",
+                          title=f"<b>Sales price per m²</b><br><span style='font-size:{LILLE};color:{MUTED}'>DKK, constant {REF_KVARTAL} prices</span>",
                           labels={"kvartal": "Quarter", "pris_fast": "DKK per m²"})
             sidste_x, sidste_y, maerkat = p["kvartal"].iloc[-1], p["pris_fast"].iloc[-1], f"{p['pris_fast'].iloc[-1]:,.0f}"
             if valgt == "udbud":
@@ -281,7 +281,10 @@ def register_callbacks(app):
         # Direct label right of the latest point, so the end value can be read without the y-axis
         fig.add_annotation(x=sidste_x, y=sidste_y, text=f"<b>{maerkat}</b>", showarrow=False,
                            xanchor="left", yanchor="middle", xshift=8)
-        fig.update_layout(margin={"r": 70})  # room for the label to the right of the line
+        # Title flush with the panel's left edge and close to the top; room for the label on the right
+        fig.update_layout(margin={"t": 60, "l": 0, "r": 70},
+                          title={"x": 0, "xref": "container", "xanchor": "left", "y": 0.97, "yanchor": "top"})
+        fig.update_yaxes(automargin=True)
 
         typ = BOLIGTYPER[boligtype].lower()
         if valgt == "udbud" and not u.empty:
@@ -299,8 +302,8 @@ def register_callbacks(app):
         pris_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "pris" else "1px solid #dddddd"}
         # The hint under each card says what a click will do.
         udbud_aaben = valgt == "udbud" and not u.empty
-        udbud_hint = "● Shown in the chart" if udbud_aaben else "▼ Show the trend"
-        pris_hint = "● Shown in the chart" if valgt == "pris" else "▼ Show the trend"
+        udbud_hint = "Shown in the chart" if udbud_aaben else "Show the trend"
+        pris_hint = "Shown in the chart" if valgt == "pris" else "Show the trend"
         return (udbud_tal, udbud_periode, udbud_ændring,
                 pris_tal, pris_periode, pris_ændring,
                 fig, graf_style, udbud_style, pris_style, graf_tekst,

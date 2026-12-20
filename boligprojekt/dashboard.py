@@ -254,9 +254,10 @@ def register_callbacks(app, kategori_id="hs-kategori"):
         resultat = [
             html.Div(["Your maximum purchase price",
                       info(f"Assumption: total debt at most {GAELDSFAKTOR} x gross yearly income, and at least "
-                           f"{MIN_EGENBETALING:.0%} of the price paid from savings. Banks decide case by case. "
-                           "Sources: Finanstilsynet, guidance on the debt factor (section 21(4) of the executive order "
-                           "on good practice for property loans), and the 5% down payment rule in the same order.")],
+                           f"{MIN_EGENBETALING:.0%} of the price paid from savings. Both are starting points, and banks "
+                           "decide case by case. Source: Finanstilsynet, guidance to the executive order on good practice "
+                           "for property loans (VEJ no. 9458 of 1 June 2023): a down payment of 5% of the price is seen as "
+                           "suitable, and a debt factor above 4 is treated as high.")],
                      style={"fontSize": TEKST, "color": MUTED}),
             html.Div(kr(maks), style={"fontSize": STOR, "fontWeight": "bold"}),
             html.Div(f"Loan: {kr(laan)}  |  Down payment: {kr(min(opsparing, maks))}",

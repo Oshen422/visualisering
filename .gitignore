@@ -1,1 +1,3 @@
 __pycache__/
+# Local Claude settings (personal, not for the repo)
+**/.claude/settings.local.json
