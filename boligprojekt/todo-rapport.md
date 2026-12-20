@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 11:00 (ny opbygning: åbent og løst er delt op i samme kategorier)
+Sidst opdateret: 2026-12-20 11:20 (mindre tekst: titel på kortet, korte titler, ⓘ med kilder, mærkat på grafen)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -27,6 +27,7 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 - [ ] **BM010 mod BM011.** Limitations-afsnittet siger "postcode-level BM010 data", men postnummerfilen er BM011 (se `fetch_finansdk.py` og Kilder-dokumentet). Ret teksten og tilføj BM011 i `references.bib`
 - [ ] **Rapporten skal rettes til deflaterede tal.** Linje 144 (eksemplet) siger "risen by almost 39 %". Det er den nominelle stigning (+38.8 %, Region Hovedstaden, ejerlejligheder, 2022Q1 til 2026Q2). I faste 2026Q2 priser er stigningen +23.5 %. Ret teksten til "almost 24 %" eller "about 23.5 % in real terms", og skriv at priserne er deflateret med forbrugerprisindekset. Tjek også Figure 1 og billedtekst, hvis de viser tallet
 - [ ] **Tilføj kilde i `references.bib`:** Danmarks Statistik, Forbrugerprisindeks (PRIS01, 2025=100), hentet 19. december 2026. Beskriv metoden i Data-afsnittet: kvartalsgennemsnit af månedsindekset, priser omregnet til 2026Q2 priser. Nævn, at kortet (gennemsnit af de seneste 4 kvartaler, 2025Q3 til 2026Q2) stadig er nominelt, fordi det er et øjebliksbillede uden tidsudvikling
+- [ ] **Mindre tekst i dashboardet (nyt, 20. december).** Kortet har nu titlen "55 of 77 municipalities within your budget" (skifter med valgene), grafen hedder "Sales price per m²" med undertitel, billedtekster og kilder er på 1 linje, og forklaringer med kilder ligger bag ⓘ. Ret Figure 1 og billedteksten, hvis de citerer de gamle titler eller billedtekster. Overvej at nævne i Evaluation, at forklaringer ligger i tooltips (Nielsen: "Aesthetic and minimalist design")
 - [ ] **Farver og tekst i rapporten (nyt, 20. december).** Dashboardet har nu lyseblå baggrund, mørkeblå tekst og blå slider. Tjek Accessibility og andre steder, der beskriver farver og skrift
 
 ## Dashboard, mere polering (fra pensum)
@@ -40,16 +41,16 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 - [ ] **Mobilvisning (smal skærm, 390 px).** På computer er alt fint. På telefon er kortet klippet i venstre side (Jylland skåret af, fordi zoom i `udsnit()` regner med 560 px bredde), farveskalaen fylder meget, og linjediagrammets titel er klippet af. Kun relevant hvis nogen åbner dashboardet på telefon (brugertest eller QR-kode på posteren)
 - [ ] **Rigtig brugertest** med 3 til 5 personer. Evalueringen er kun en heuristisk gennemgang lavet af forfatterne
-- [ ] **Dashboard, kode:** tooltips/forklaring af "realiseret handelspris" og "boliger til salg"
 - [ ] **Dashboard, kode:** ens regionsnavne på begge sider ("Hele landet" og "København og omegn" findes kun til højre)
 - [ ] **Dashboard, kode:** loading-indikator på kortet
 - [ ] **Dashboard, kode:** gem valgt filter i URL (`dcc.Location`)
 - [ ] **Låneberegner:** rente, gebyrer og månedlig ydelse. Kræver kilde til rente, tal for gebyrer og et løbetids-input. Nævnt i Future Work
+- [ ] **Kilde til 5 % udbetaling i ⓘ:** teksten henviser til Finanstilsynets bekendtgørelse om god skik for boligkredit. Jeg har ikke slået den præcise paragraf op. Tjek den, eller ret teksten i `dashboard.py` til den kilde, rapporten bruger
 - [ ] **Knappernes blå (`#2a78d6`)** har kontrast 4.4 på hvid, lige under grænsen på 4.5. Gør den lidt mørkere, hvis I vil være helt inden for
 
 ## Repo, oprydning (boligprojekt)
 
-- [ ] **Commit og push dagens ændringer (20. december).** Ny fil `stil.py` skal med i `git add`. Ændret: `samlet.py`, `boligoverblik.py`, `dashboard.py`, `README.md`, `todo-rapport.md`. Jeg pusher ikke selv
+- [ ] **Commit og push dagens ændringer (20. december).** Nye filer `stil.py` og `assets/stil.css` skal med i `git add`. Ændret: `samlet.py`, `boligoverblik.py`, `dashboard.py`, `README.md`, `todo-rapport.md`. Jeg pusher ikke selv
 - [ ] **Tjek på GitHub**, at alle filer er med (især `dashboard.py`, `boligoverblik.py`, `cpi_kvartal.csv`, `stil.py`), og at de andre kan køre `python samlet.py` efter en pull
 - [ ] **README, eksportskridt:** trinene til de manuelle eksporter (`Lejlighed(1).csv`, `parcel_rækkehus.csv`, `udbud010.csv`) er skrevet ud fra filernes indhold og koden, ikke ud fra at klikke i Finans Danmarks statistikbank. Ret dem, hvis menuerne er anderledes
 - [ ] Sæt `debug=False` i `samlet.py` helt til sidst, hvis I vil have det helt rent til aflevering (nu: `debug=True, dev_tools_ui=False`)
@@ -82,6 +83,7 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 ## Dashboard, mere polering, løst
 
+- ✅ **Mindre tekst efter tommelfingerregler (20. december):** 5 ændringer. (1) Kortets svar er nu titlen i 20 px, fx "55 of 77 municipalities within your budget", med en lille undertitel "Owner-occupied flats, 80 m², latest 4 quarters". (2) Grafens titel er kort ("Sales price per m²" og "Homes for sale") med enheden som undertitel, og y-aksen hedder "DKK per m²". (3) Billedteksterne er på 1 linje, og forklaringerne ligger bag ⓘ. Boksen vises med det samme ved hover og ved klik/tryk, og lukker ved klik et andet sted (egen CSS i ny fil `assets/stil.css`, som Dash indlæser af sig selv, ingen ny pakke. Første version brugte browserens `title`-tooltip, som var for langsom og ikke reagerede på klik. Anden version havde CSS'en i `samlet.py`, og så stod teksten fremme hos Oscar, fordi siden blev genindlæst uden CSS. Nu er teksten også skjult i koden, så den aldrig står fremme, selv hvis CSS'en mangler). Boksene åbner opad, og den ved kortet åbner mod venstre, så de ikke går ud over siden (testet ved 1024, 1280 og 1400 px). Baggrund og blå slider ligger også i `assets/stil.css` nu. Hver ⓘ har sin kilde: BM010, UDB010, PRIS01 og Finanstilsynet. Lånereglen er flyttet til ⓘ ved "Your maximum purchase price". (4) Seneste værdi står direkte til højre for det sidste punkt i grafen. (5) Kildelinjerne er på 1 linje. Perioden 2025Q3 til 2026Q2 står kun i ⓘ, synligt står "latest 4 quarters" (data slutter i juni, så "last 12 months" ville være forkert). Testet i headless Chrome: alle regioner og begge boligtyper (mærkaten klippes ikke ved 1280, 1024 og 910 px), meget lav indkomst ("0 of 11"), ingen fejl i siden. Ikke committet i git endnu
 - ✅ **Blå slider (20. december):** slideren til boligstørrelse er nu blå (`ACCENT #2a78d6`, samme blå som linjen i grafen) i stedet for Dash' lilla standardfarve. Sat med lidt CSS i `samlet.py` (Dash 4 bruger en farvevariabel, ældre Dash bruger `rc-slider`-klasser, begge er med). Testet i Dash 4: bjælke og knap er `rgb(42, 120, 214)`. Ikke testet i Dash 2.9. Ikke committet i git endnu
 - ✅ **Blå tekst (20. december):** al tekst er nu mørkeblå i tre styrker i stedet for sort og grå: `INK #00008F` (almindelig tekst, overskrifter, tal, valgt af Oscar), `MUTED #2E2EA0` (forklaringer og billedtekster) og `SOFT #4A4AB0` (kilder). Kontrast på hvid er 15.0, 10.4 og 7.2 til 1 (grænsen er 4.5), og på den lyseblå baggrund 12.8, 8.8 og 6.2. Samme farve i graf og kort. Defineret i `stil.py`. Ikke committet i git endnu
 - ✅ **Grafen kan ikke længere skjules (20. december):** et klik på det valgte kort lukker ikke længere grafen, så venstre panel ikke bliver kortere end højre. Kortene skifter kun mellem "Homes for sale" og "Sales price per m²". Teksten under det valgte kort er nu "● Shown in the chart", og under det andet "▼ Show the trend" ("Hide the trend" findes ikke mere). Ændring i `boligoverblik.py`, testet med klik på begge kort i headless Chrome. Ikke committet i git endnu
@@ -103,7 +105,7 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 ## Valgfrit, løst
 
-(Ingen endnu)
+- ✅ **Tooltips med forklaring af "realised sales price" og "homes for sale" (20. december):** ligger nu bag ⓘ ved grafens og kortets billedtekst, med kilder. Se "Mindre tekst efter tommelfingerregler" under Dashboard
 
 ## Repo, oprydning (boligprojekt), løst
 

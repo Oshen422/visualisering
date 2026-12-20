@@ -12,7 +12,7 @@ STOR = "20px"
 FIG_FONT = {"family": "sans-serif", "size": 12, "color": "#00008F"}  # colour = INK
 FIG_TITEL = {"size": 14}  # = TEKST
 
-# Page colours. The blue tint is only used outside the panels, so it never competes with the
+# Page colours (also written in assets/stil.css, change both). The blue tint is only used outside the panels, so it never competes with the
 # data colours (blue scale, grey for over budget, white for no sales).
 BAGGRUND = "#E6EDF7"  # light blue page background
 PANEL = "#FFFFFF"     # white panels on top of it
@@ -23,3 +23,11 @@ MUTED = "#2E2EA0"  # explanations and captions
 SOFT = "#4A4AB0"   # sources
 
 ACCENT = "#2a78d6"  # blue for the line, the slider and the card hints
+
+
+def info(tekst, mod_venstre=False):
+    """Small (i) icon. The explanation and its source pop up on hover or click (CSS in samlet.py).
+    mod_venstre=True opens the box to the left, for icons near the right edge of the page."""
+    from dash import html
+    return html.Span(className="info venstre" if mod_venstre else "info", tabIndex="0", children=[
+        "ⓘ", html.Span(tekst, className="info-tekst", style={"display": "none"})])  # shown by assets/stil.css

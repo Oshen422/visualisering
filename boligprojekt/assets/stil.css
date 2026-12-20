@@ -1,0 +1,19 @@
+/* Page styles. Dash loads every .css file in the assets folder automatically.
+   The colours are the same as in stil.py: BAGGRUND #E6EDF7, ACCENT #2a78d6, INK #00008F. */
+
+body { margin: 0; background: #E6EDF7; }
+
+/* Blue slider. Dash 4 reads this colour variable; older Dash versions use the rc-slider classes. */
+#react-entry-point { --Dash-Fill-Interactive-Strong: #2a78d6; }
+.rc-slider-track { background-color: #2a78d6; }
+.rc-slider-handle { border-color: #2a78d6; background-color: #2a78d6; }
+
+/* (i) icons: the explanation pops up at once on hover, and on click/tap (focus).
+   The text is hidden in the Python code too, so it never shows by mistake. */
+.info { position: relative; color: #2a78d6; cursor: help; margin-left: 6px; font-weight: normal; outline: none; }
+.info-tekst { position: absolute; left: -8px; bottom: 1.6em; z-index: 10;  /* opens upwards */
+              width: 300px; max-width: 70vw; padding: 8px 10px; background: white; color: #00008F;
+              font-size: 12px; font-weight: normal; line-height: 1.4; text-align: left;
+              border: 1px solid #2a78d6; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 80, 0.15); }
+.info:hover .info-tekst, .info:focus .info-tekst { display: block !important; }
+.info.venstre .info-tekst { left: auto; right: -8px; }

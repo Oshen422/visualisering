@@ -19,7 +19,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, ctx, dcc, html, no_update
 
-from stil import FIG_FONT, INK, LILLE, MUTED, PANEL, SOFT, STOR, TEKST
+from stil import FIG_FONT, INK, LILLE, MUTED, PANEL, SOFT, STOR, TEKST, info
 
 MAPPE = Path(__file__).parent
 
@@ -216,18 +216,20 @@ def layout(vis_boligtype=True):
                            marks={m: str(m) for m in range(40, 201, 40)}, **SLIDER_EKSTRA),
                 dcc.Input(id="hs-m2-tal", type="number", value=80, step=1,  # no min/max: out-of-range numbers are corrected by the callback
                           debounce=True, style=INPUT)])]),
-        html.Div(id="hs-status", style={"margin": "16px 0 6px", "fontSize": TEKST}),
+        html.Div(id="hs-status", style={"margin": "16px 0 6px"}),
         dcc.Graph(id="hs-kort", config={"displayModeBar": False, "scrollZoom": True}),
-        html.Div("Municipalities within your budget are coloured by what a home of the chosen size would cost, based on "
-                 "each municipality's average realised price per m² (nominal prices, latest 4 quarters).",
+        html.Div(["Colour: price of a home of the chosen size (nominal prices).",
+                  info("Each municipality within your budget is coloured by its average realised sales price per m² "
+                       f"times the chosen size. Realised price: what homes actually sold for, not the asking price. "
+                       f"Average of the latest 4 quarters ({PERIODE}), not adjusted for inflation, because the map is "
+                       "a snapshot without a time trend. Source: Finans Danmark, table BM010.", mod_venstre=True)],
                  style={"fontSize": LILLE, "color": MUTED, "marginTop": "4px"}),
         html.Div([html.Span("■ ", style={"color": OVER_BUDGET}),
                   "Grey: over budget.  ",
                   html.Span("□ "),
-                  f"White with dark outline: no sales in the latest 4 quarters ({PERIODE})."],
+                  "White with dark outline: no sales in the latest 4 quarters."],
                  style={"fontSize": LILLE, "color": MUTED, "marginTop": "4px"}),
-        html.Div(f"Source: Finans Danmark (BM010), realised sales price per m², average {PERIODE}. "
-                 f"Lending limit: {GAELDSFAKTOR} x income and at least {MIN_EGENBETALING:.0%} down payment (assumption).",
+        html.Div("Source: Finans Danmark (BM010), latest 4 quarters",
                  style={"fontSize": LILLE, "color": SOFT, "marginTop": "6px"}),
     ])
 
@@ -250,16 +252,24 @@ def register_callbacks(app, kategori_id="hs-kategori"):
         maks = maks_koebspris(indkomst, opsparing, gaeld)
         laan = max(0, maks - opsparing)
         resultat = [
-            html.Div("Your maximum purchase price", style={"fontSize": TEKST, "color": MUTED}),
+            html.Div(["Your maximum purchase price",
+                      info(f"Assumption: total debt at most {GAELDSFAKTOR} x gross yearly income, and at least "
+                           f"{MIN_EGENBETALING:.0%} of the price paid from savings. Banks decide case by case. "
+                           "Sources: Finanstilsynet, guidance on the debt factor (section 21(4) of the executive order "
+                           "on good practice for property loans), and the 5% down payment rule in the same order.")],
+                     style={"fontSize": TEKST, "color": MUTED}),
             html.Div(kr(maks), style={"fontSize": STOR, "fontWeight": "bold"}),
             html.Div(f"Loan: {kr(laan)}  |  Down payment: {kr(min(opsparing, maks))}",
                      style={"fontSize": TEKST, "color": MUTED}),
         ]
         fig, inden, med_data, mangler = lav_kort(region, kategori, m2, maks)
+        # The answer is the map's title (5-second rule); the choices are a short subtitle
         status = [
-            html.B(f"{inden} of {med_data} municipalities"),
-            f" are within budget ({BOLIGTYPER.get(kategori, kategori).lower()}, {m2} m²).",
-            f" {mangler} with no sales (white)." if mangler else "",
+            html.Div(f"{inden} of {med_data} municipalities within your budget",
+                     style={"fontSize": STOR, "fontWeight": "bold"}),
+            html.Div(f"{BOLIGTYPER.get(kategori, kategori)}, {m2} m², latest 4 quarters"
+                     + (f". {mangler} with no sales (white)" if mangler else ""),
+                     style={"fontSize": LILLE, "color": MUTED}),
         ]
         return resultat, status, fig
 

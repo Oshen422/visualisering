@@ -19,7 +19,7 @@ import pandas as pd
 import plotly.express as px
 from dash import Dash, dcc, html, Input, Output, State, ctx
 
-from stil import FIG_FONT, FIG_TITEL, INK, LILLE, MUTED, PANEL, SOFT, STOR, TEKST
+from stil import FIG_FONT, FIG_TITEL, INK, LILLE, MUTED, PANEL, SOFT, STOR, TEKST, info
 
 MAPPE = os.path.dirname(os.path.abspath(__file__))
 
@@ -196,7 +196,7 @@ def layout():
             dcc.Graph(id="bo-linje", config={"displayModeBar": False, "scrollZoom": False, "doubleClick": False}),
             html.P(id="bo-graf-tekst", style={"fontSize": LILLE, "color": MUTED, "margin": "4px 0 0"}),
         ]),
-        html.P("Sources: Finans Danmark, UDB010 (homes for sale) and BM010 (realised sales prices), deflated with the consumer price index from Statistics Denmark (PRIS01)",
+        html.P("Source: Finans Danmark (UDB010, BM010), Statistics Denmark (PRIS01)",
                style={"fontSize": LILLE, "color": SOFT, "marginTop": "25px"}),
     ])
 
@@ -257,13 +257,14 @@ def register_callbacks(app):
         graf_style = {"display": "block", "marginTop": "20px"} if valgt else {"display": "none"}
         if valgt == "udbud" and not u.empty:
             fig = px.line(u, x="kvartal", y="antal", markers=True,
-                          title="Homes for sale at the end of each quarter",
+                          title=f"Homes for sale<br><span style='font-size:{LILLE}'>Number at the end of each quarter</span>",
                           labels={"kvartal": "Quarter", "antal": "Number of homes"})
+            sidste_x, sidste_y, maerkat = u["kvartal"].iloc[-1], u["antal"].iloc[-1], f"{u['antal'].iloc[-1]:,}"
         else:
             fig = px.line(p, x="kvartal", y="pris_fast", markers=True,
-                          title=f"Sales price per m², constant {REF_KVARTAL} prices",
-                          labels={"kvartal": "Quarter",
-                                  "pris_fast": f"Sales price per m² (DKK, constant {REF_KVARTAL} prices)"})
+                          title=f"Sales price per m²<br><span style='font-size:{LILLE}'>DKK, constant {REF_KVARTAL} prices</span>",
+                          labels={"kvartal": "Quarter", "pris_fast": "DKK per m²"})
+            sidste_x, sidste_y, maerkat = p["kvartal"].iloc[-1], p["pris_fast"].iloc[-1], f"{p['pris_fast'].iloc[-1]:,.0f}"
             if valgt == "udbud":
                 graf_style = {"display": "none"}  # No supply data yet.
         fig.update_traces(line_color="#2a78d6")
@@ -277,13 +278,22 @@ def register_callbacks(app):
                          tickmode="array", tickvals=aar_ticks, ticktext=[k[:4] for k in aar_ticks],
                          tickangle=0, title_text="Year (one point per quarter)")
         fig.update_yaxes(fixedrange=True, gridcolor="#E6E6E6", zeroline=False, tickformat=",")
+        # Direct label right of the latest point, so the end value can be read without the y-axis
+        fig.add_annotation(x=sidste_x, y=sidste_y, text=f"<b>{maerkat}</b>", showarrow=False,
+                           xanchor="left", yanchor="middle", xshift=8)
+        fig.update_layout(margin={"r": 70})  # room for the label to the right of the line
 
         typ = BOLIGTYPER[boligtype].lower()
         if valgt == "udbud" and not u.empty:
-            graf_tekst = f"Number of {typ} for sale at the end of each quarter in {region}."
+            graf_tekst = [f"{BOLIGTYPER[boligtype]}, {region}.",
+                          info("Homes listed for sale at the end of each quarter (monthly figures, "
+                               "last month of each quarter). Source: Finans Danmark, table UDB010.")]
         else:
-            graf_tekst = (f"Realised sales price per m² for {typ} in {region}, in constant {REF_KVARTAL} prices "
-                          f"(adjusted for inflation). Each point is one quarter.")
+            graf_tekst = [f"{BOLIGTYPER[boligtype]}, {region}. Adjusted for inflation.",
+                          info("Realised sales price: what homes actually sold for, not the asking price. "
+                               f"Adjusted for inflation with the consumer price index (2025 = 100), quarterly "
+                               f"averages of the monthly index, shown in {REF_KVARTAL} prices. Sources: Finans Danmark, "
+                               "table BM010 (prices), and Statistics Denmark, table PRIS01 (consumer price index).")]
 
         udbud_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "udbud" else "1px solid #dddddd"}
         pris_style = {**kort_style, "border": "2px solid #2a78d6" if valgt == "pris" else "1px solid #dddddd"}
