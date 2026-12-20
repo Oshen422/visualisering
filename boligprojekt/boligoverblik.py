@@ -256,18 +256,20 @@ def register_callbacks(app):
 
         graf_style = {"display": "block", "marginTop": "20px"} if valgt else {"display": "none"}
         if valgt == "udbud" and not u.empty:
-            fig = px.line(u, x="kvartal", y="antal", markers=True,
+            fig = px.line(u, x="kvartal", custom_data=["kvartal"], y="antal", markers=True,
                           title=f"<b>Homes for sale</b><br><span style='font-size:{LILLE};color:{MUTED}'>Number at the end of each quarter</span>",
                           labels={"kvartal": "Quarter", "antal": "Number of homes"})
             sidste_x, sidste_y, maerkat = u["kvartal"].iloc[-1], u["antal"].iloc[-1], f"{u['antal'].iloc[-1]:,}"
+            hover = "%{customdata[0]}<br>%{y:,} homes for sale<extra></extra>"
         else:
-            fig = px.line(p, x="kvartal", y="pris_fast", markers=True,
+            fig = px.line(p, x="kvartal", custom_data=["kvartal"], y="pris_fast", markers=True,
                           title=f"<b>Sales price per m²</b><br><span style='font-size:{LILLE};color:{MUTED}'>DKK, constant {REF_KVARTAL} prices</span>",
                           labels={"kvartal": "Quarter", "pris_fast": "DKK per m²"})
             sidste_x, sidste_y, maerkat = p["kvartal"].iloc[-1], p["pris_fast"].iloc[-1], f"{p['pris_fast'].iloc[-1]:,.0f}"
+            hover = "%{customdata[0]}<br>DKK %{y:,.0f} per m²<extra></extra>"
             if valgt == "udbud":
                 graf_style = {"display": "none"}  # No supply data yet.
-        fig.update_traces(line_color="#2a78d6")
+        fig.update_traces(line_color="#2a78d6", hovertemplate=hover)  # e.g. "2024Q1 / DKK 44,691 per m²" (customdata: the x-axis only shows years)
         fig.update_layout(plot_bgcolor="white", paper_bgcolor="white", dragmode=False,
                           font=FIG_FONT, title_font=FIG_TITEL)
         # No zooming or panning. Muted grid (Tufte): light grey horizontal lines only.
