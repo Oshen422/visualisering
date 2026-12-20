@@ -1,6 +1,6 @@
 # TODO: EuroVis short paper (boligdashboard)
 
-Sidst opdateret: 2026-12-20 11:55 (oprydning: arkiv-mappe og kommandoer til at flytte gamle filer, .gitignore)
+Sidst opdateret: 2026-12-20 12:05 (oprydning færdig og pushet, commit 556ec72)
 
 Regler for filen: Claude opdaterer den hver gang rapporten eller dashboardet ændres. Åbne punkter står øverst under "Åbent". Når et punkt er gjort, får det et grønt flueben (✅) og flyttes ned under "Løst", i samme kategori som det stod i. Nyeste står øverst i hver løst kategori.
 
@@ -36,7 +36,7 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 ## Dashboard, mere polering (fra pensum)
 
-- [ ] **Tag nye screenshots til Figure 1.** Dashboardet ser helt anderledes ud end i rapporten. Tag dem efter de sidste ændringer er committet
+- [ ] **Tag nye screenshots til Figure 1.** Dashboardet ser helt anderledes ud end i rapporten. Alt er committet nu, så de kan tages
 - [ ] **Tjek dashboardet på de andres maskiner** (`python samlet.py`, `localhost:8050`). Dagens ændringer (slider, ⓘ, titler, baggrund) er kun testet i Dash 4, ikke i Dash 2.9
 
 ## Valgfrit
@@ -51,14 +51,6 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 ## Repo, oprydning (boligprojekt)
 
-- [ ] **Flyt gamle filer til `arkiv/` (kommandoer klar, 20. december).** Mappen `boligprojekt/arkiv/` er oprettet med en `README.md`. Kør fra mappen `visualisering`:
-  ```
-  git mv boligprojekt/app.py boligprojekt/fetch_ejen77.py boligprojekt/ejen77.csv boligprojekt/boligpriser_dashboard.ipynb boligprojekt/arkiv/
-  git mv "boligprojekt/begynde projekt.ipynb" boligprojekt/arkiv/
-  git mv boligprojekt/visualisering_rapport/paper.tex.orig boligprojekt/visualisering_rapport/NATRAPPORT.md boligprojekt/arkiv/
-  ```
-  Obs: `begynde projekt.ipynb` fylder stadig 9 MB i git-historikken, også efter flytningen. Det kræver omskrivning af historikken at fjerne, og det er ikke det værd
-- [ ] **Commit og push de sidste ændringer.** Ikke committet endnu: `boligoverblik.py` (grafens titel, symboler fjernet), `dashboard.py` (kilde i ⓘ), `README.md` (arkiv i filtabellen), `.gitignore` og `todo-rapport.md`. Ny fil: `arkiv/README.md` (og de flyttede filer). Jeg pusher ikke selv
 - [ ] **README, eksportskridt:** trinene til de manuelle eksporter (`Lejlighed(1).csv`, `parcel_rækkehus.csv`, `udbud010.csv`) er skrevet ud fra filernes indhold og koden, ikke ud fra at klikke i Finans Danmarks statistikbank. Ret dem, hvis menuerne er anderledes
 - [ ] **`debug=False`** i `samlet.py` helt til sidst, hvis I vil have det helt rent til aflevering (nu: `debug=True, dev_tools_ui=False`)
 - [ ] **Branchen `natarbejde`** er flettet ind i `main` og kan slettes. Den findes både lokalt og på GitHub (`git branch -d natarbejde` og `git push origin --delete natarbejde`). På GitHub ligger også en gammel branch `samling`
@@ -87,8 +79,8 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 ## Dashboard, mere polering, løst
 
 - ✅ **"Kortet er nominelt" og "Equal-area" flyttet (20. december):** de handler om rapporten, så de står nu under Små rettelser. "Kortet er nominelt" var en dublet af PRIS01-punktet og er lagt sammen med det
-- ✅ **Symbolerne ▼ og ● fjernet (20. december):** teksten under kortene er nu kun "Show the trend" og "Shown in the chart". Ændring i `boligoverblik.py`. Ikke committet i git endnu
-- ✅ **Grafens titel strammet op (20. december):** titlen er fed, undertitlen er lysere blå, titlen står helt ude til venstre på linje med teksten over, og den tomme plads over titlen er mindre. Ændring i `boligoverblik.py`. Ikke committet i git endnu
+- ✅ **Symbolerne ▼ og ● fjernet (20. december):** teksten under kortene er nu kun "Show the trend" og "Shown in the chart". Ændring i `boligoverblik.py`. Pushet 20. december (commit `556ec72`)
+- ✅ **Grafens titel strammet op (20. december):** titlen er fed, undertitlen er lysere blå, titlen står helt ude til venstre på linje med teksten over, og den tomme plads over titlen er mindre. Ændring i `boligoverblik.py`. Pushet 20. december (commit `556ec72`)
 - ✅ **Mindre tekst efter tommelfingerregler (20. december):** 5 ændringer. (1) Kortets svar er nu titlen i 20 px, fx "55 of 77 municipalities within your budget", med en lille undertitel "Owner-occupied flats, 80 m², latest 4 quarters". (2) Grafens titel er kort ("Sales price per m²" og "Homes for sale") med enheden som undertitel, og y-aksen hedder "DKK per m²". (3) Billedteksterne er på 1 linje, og forklaringerne ligger bag ⓘ. Boksen vises med det samme ved hover og ved klik/tryk, og lukker ved klik et andet sted (egen CSS i ny fil `assets/stil.css`, som Dash indlæser af sig selv, ingen ny pakke. Første version brugte browserens `title`-tooltip, som var for langsom og ikke reagerede på klik. Anden version havde CSS'en i `samlet.py`, og så stod teksten fremme hos Oscar, fordi siden blev genindlæst uden CSS. Nu er teksten også skjult i koden, så den aldrig står fremme, selv hvis CSS'en mangler). Boksene åbner opad, og den ved kortet åbner mod venstre, så de ikke går ud over siden (testet ved 1024, 1280 og 1400 px). Baggrund og blå slider ligger også i `assets/stil.css` nu. Hver ⓘ har sin kilde: BM010, UDB010, PRIS01 og Finanstilsynet. Lånereglen er flyttet til ⓘ ved "Your maximum purchase price". (4) Seneste værdi står direkte til højre for det sidste punkt i grafen. (5) Kildelinjerne er på 1 linje. Perioden 2025Q3 til 2026Q2 står kun i ⓘ, synligt står "latest 4 quarters" (data slutter i juni, så "last 12 months" ville være forkert). Testet i headless Chrome: alle regioner og begge boligtyper (mærkaten klippes ikke ved 1280, 1024 og 910 px), meget lav indkomst ("0 of 11"), ingen fejl i siden. Pushet 20. december (commit `2dccb50`)
 - ✅ **Blå slider (20. december):** slideren til boligstørrelse er nu blå (`ACCENT #2a78d6`, samme blå som linjen i grafen) i stedet for Dash' lilla standardfarve. Sat med lidt CSS (nu i `assets/stil.css`) (Dash 4 bruger en farvevariabel, ældre Dash bruger `rc-slider`-klasser, begge er med). Testet i Dash 4: bjælke og knap er `rgb(42, 120, 214)`. Ikke testet i Dash 2.9. Pushet 20. december (commit `2dccb50`)
 - ✅ **Blå tekst (20. december):** al tekst er nu mørkeblå i tre styrker i stedet for sort og grå: `INK #00008F` (almindelig tekst, overskrifter, tal, valgt af Oscar), `MUTED #2E2EA0` (forklaringer og billedtekster) og `SOFT #4A4AB0` (kilder). Kontrast på hvid er 15.0, 10.4 og 7.2 til 1 (grænsen er 4.5), og på den lyseblå baggrund 12.8, 8.8 og 6.2. Samme farve i graf og kort. Defineret i `stil.py`. Pushet 20. december (commit `2dccb50`)
@@ -111,12 +103,13 @@ Obs: `paper.tex` i repoet er en gammel kopi af Overleaf-dokumentet, så linjenum
 
 ## Valgfrit, løst
 
-- ✅ **Kilde til 5 % udbetaling i ⓘ (20. december):** slået op. Bekendtgørelsen om god skik for boligkredit (nu BEK nr. 1443 af 27. november 2025, i kraft 1. januar 2026, § 19, stk. 3) siger kun "en passende udbetaling" og nævner ikke 5 %. Tallet står i Finanstilsynets vejledning til bekendtgørelsen (VEJ nr. 9458 af 1. juni 2023, under § 21, stk. 3 i den gamle nummerering): 5 % af købesummen ses som udgangspunkt som passende. Samme vejledning siger, at en gældsfaktor over 4 anses for høj (under § 21, stk. 5). ⓘ-teksten i `dashboard.py` er rettet til den kilde. Ikke committet i git endnu
+- ✅ **Kilde til 5 % udbetaling i ⓘ (20. december):** slået op. Bekendtgørelsen om god skik for boligkredit (nu BEK nr. 1443 af 27. november 2025, i kraft 1. januar 2026, § 19, stk. 3) siger kun "en passende udbetaling" og nævner ikke 5 %. Tallet står i Finanstilsynets vejledning til bekendtgørelsen (VEJ nr. 9458 af 1. juni 2023, under § 21, stk. 3 i den gamle nummerering): 5 % af købesummen ses som udgangspunkt som passende. Samme vejledning siger, at en gældsfaktor over 4 anses for høj (under § 21, stk. 5). ⓘ-teksten i `dashboard.py` er rettet til den kilde. Pushet 20. december (commit `556ec72`)
 - ✅ **Tooltips med forklaring af "realised sales price" og "homes for sale" (20. december):** ligger nu bag ⓘ ved grafens og kortets billedtekst, med kilder. Se "Mindre tekst efter tommelfingerregler" under Dashboard
 
 ## Repo, oprydning (boligprojekt), løst
 
-- ✅ **`.gitignore` udvidet (20. december):** `**/.claude/settings.local.json` er tilføjet, så personlige Claude-indstillinger ikke kommer med ved et `git add .`. Testet med `git check-ignore`: `settings.local.json` ignoreres, `settings.json` gør ikke. Ikke committet i git endnu
+- ✅ **Gamle filer flyttet til `arkiv/` og pushet (20. december, commit `556ec72`):** `app.py`, `fetch_ejen77.py`, `ejen77.csv`, `boligpriser_dashboard.ipynb`, `begynde projekt.ipynb`, `paper.tex.orig` og `NATRAPPORT.md` ligger nu i `boligprojekt/arkiv/` med en `README.md`. Flyttet med `git mv`, så historikken følger med. Tjekket i `.git`: filerne ligger kun i `arkiv/`, lokal `main` og GitHubs `main` er ens, og alle filer i commit'en er de nyeste versioner. `settings.local.json` er ikke i git. Den 9 MB notebook fylder stadig i historikken, og det er ikke værd at omskrive den
+- ✅ **`.gitignore` udvidet (20. december):** `**/.claude/settings.local.json` er tilføjet, så personlige Claude-indstillinger ikke kommer med ved et `git add .`. Testet med `git check-ignore`: `settings.local.json` ignoreres, `settings.json` gør ikke. Pushet 20. december (commit `556ec72`)
 - ✅ **Dagens første ændringer er pushet (20. december, commit `2dccb50`):** lokal `main` og GitHubs `main` er ens. Commit'en indeholder `stil.py`, `assets/stil.css`, `samlet.py`, `boligoverblik.py`, `dashboard.py`, `README.md`, `todo-rapport.md` og `cpi_kvartal.csv`. Tjekket i `.git` på Oscars computer
 - ✅ **Commit og push (19. december, ca. 17:08):** Oscar har pushet til `main`. Det dækker deflatering, `cpi_kvartal.csv`, engelsk interface, ny x-akse, `README.md`, `requirements.txt` og det nye grå/blå kort i `dashboard.py`
 - ✅ **Merge `natarbejde` til `main`** (fast-forward, 19. december). Rapporten, oversættelsen og oprydningen ligger nu på `main`
