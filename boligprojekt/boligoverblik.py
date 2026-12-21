@@ -161,7 +161,7 @@ def layout():
 
         html.Div(style={"display": "flex", "gap": "20px", "flexWrap": "wrap"}, children=[
             html.Div(style={"flex": "1", "minWidth": "240px"}, children=[
-                html.Label("Region (the map follows your choice)"),
+                html.Label("Region"),
                 dcc.Dropdown(id="bo-region", options=regioner,
                              value="Region Hovedstaden", clearable=False, searchable=False),
             ]),
