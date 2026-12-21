@@ -31,11 +31,12 @@ button[aria-controls="hs-indkomst"], button[aria-controls="hs-opsparing"], butto
 
 /* Property type as two buttons side by side (a radio group that looks like buttons) */
 .knapvalg { display: flex; margin-top: 2px; }
-.knapvalg label { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0;
+.knapvalg label { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0 !important;
                   padding: 8px 12px; border: 1px solid #2a78d6; color: #2a78d6; background: white;
                   cursor: pointer; font-weight: normal; }
 .knapvalg label:first-child { border-radius: 6px 0 0 6px; }
 .knapvalg label:last-child { border-radius: 0 6px 6px 0; border-left: none; }
 .knapvalg input { position: absolute; opacity: 0; width: 0; height: 0; }
-.knapvalg label:has(input:checked) { background: #2a78d6; color: white; }
+/* !important because Dash 4 turns the text blue on hover/focus, which hides it on the blue button */
+.knapvalg label:has(input:checked) { background: #2a78d6; color: white !important; }
 .knapvalg label:has(input:focus-visible) { outline: 2px solid #00008F; outline-offset: 2px; }
